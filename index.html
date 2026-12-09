@@ -111,6 +111,7 @@ input[type=checkbox]:checked::after{content:"✓";color:#fff;font:700 15px/1 sys
 .tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-radius:0;border-width:1px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs button{font-size:13px;padding:11px 2px}
 .wrap{padding-bottom:96px}
+.tabs button{font-size:12px;padding:11px 0}
 input,select{font-size:16px}
 .ej{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
 .ej>span{flex:1;min-width:0}
@@ -143,10 +144,35 @@ details.mas>div{display:flex;flex-direction:column;gap:36px;padding-top:24px}
   </header>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="hoy">Hoy</button><button role="tab" data-tab="ejercicio">Ejercicio</button><button role="tab" data-tab="dinero">Dinero</button><button role="tab" data-tab="metas">Metas</button><button role="tab" data-tab="proyectos">Proyectos</button>
+    <button role="tab" data-tab="panel">Panel</button><button role="tab" data-tab="hoy">Hoy</button><button role="tab" data-tab="ejercicio">Ejercicio</button><button role="tab" data-tab="dinero">Dinero</button><button role="tab" data-tab="metas">Metas</button><button role="tab" data-tab="proyectos">Proyectos</button>
   </nav>
 
-  <div class="panel" id="p-hoy">
+  <div class="panel" id="p-panel">
+    <div class="sec-head"><h2>Panel de control</h2><span class="eyebrow" id="pnFecha"></span></div>
+    <div class="card"><div class="cont"><h3>Hoy</h3><b class="num" id="pnPts"></b></div>
+      <div style="height:10px;background:var(--accent-soft);border-radius:99px;overflow:hidden"><div id="pnBar" style="height:100%;width:0;background:var(--accent)"></div></div>
+      <p class="note" id="pnProy"></p><button class="primary" data-tab="hoy" style="width:100%;padding:12px">Registrar mi día</button></div>
+    <h3>Mi compromiso</h3>
+    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="tile"><span class="eyebrow">Racha</span><span class="v" id="pnRacha"></span><span class="s">días seguidos</span></div>
+      <div class="tile"><span class="eyebrow">Esta semana</span><span class="v" id="pnSem"></span><span class="s">promedio</span></div>
+      <div class="tile"><span class="eyebrow">30 días</span><span class="v" id="pnMes"></span><span class="s">días registrados</span></div>
+      <div class="tile"><span class="eyebrow">Ejercicio</span><span class="v" id="pnEj"></span><span class="s">repeticiones esta semana</span></div>
+    </div>
+    <h3>Mi dinero</h3>
+    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="tile"><span class="eyebrow">Tengo hoy</span><span class="v" id="pnTengo"></span><span class="s">cuentas y efectivo</span></div>
+      <div class="tile"><span class="eyebrow">Me queda</span><span class="v" id="pnQueda"></span><span class="s">este mes</span></div>
+      <div class="tile"><span class="eyebrow">Deuda restante</span><span class="v" id="pnDeuda"></span><span class="s">sin la entrada del depa</span></div>
+      <div class="tile"><span class="eyebrow">Próxima a eliminar</span><span class="v" id="pnNieve" style="font-size:15px"></span><span class="s" id="pnNieveS"></span></div>
+    </div>
+    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="tile"><span class="eyebrow">Cigarrillos</span><span class="v" id="pnCig"></span><span class="s">esta semana</span></div>
+      <div class="tile"><span class="eyebrow">Tragos</span><span class="v" id="pnTra"></span><span class="s">esta semana</span></div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-hoy" hidden>
     <div class="sec-head"><h2 id="hoyFecha">Hoy</h2><span class="eyebrow" id="hoyPts"></span></div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <label class="habito"><input type="checkbox" data-h="dios"><span><strong>1. Orar</strong><small>Meditar 12 min, devocional En Contacto y orar</small></span></label>
@@ -818,6 +844,13 @@ function renderPanel(){
     return `<p class="eyebrow" style="padding-top:12px">${g}</p>`+l.map(([x,ix])=>{ const s=semanaReps(x.n); total+=s; return `<div class="ej"><span>${esc(x.n)}<small>hoy ${N((d.reps||{})[x.n])} · semana ${s}${x.c?` · <a href="#" data-ejdel="${ix}">quitar</a>`:""}</small></span><input type="number" inputmode="numeric" id="rep${ix}" placeholder="reps" aria-label="Repeticiones de ${esc(x.n)}"><button data-ej="${ix}" data-sg="-1" aria-label="Restar">−</button><button data-ej="${ix}" data-sg="1" aria-label="Sumar">+</button></div>`; }).join("");
   }).join("");
   $("ejTot").textContent = "Esta semana: "+total+" repeticiones";
+  { const pl=bola(), q=cuenta(mesHoy()).queda, p=pts(d), rojo=(id,v)=>{ $(id).style.color=v<0?"var(--bad)":""; };
+    $("pnFecha").textContent=new Date().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"short"});
+    $("pnPts").textContent=p+" de 100"+(d.cerrado?" ✓":""); $("pnBar").style.width=p+"%"; $("pnProy").textContent="Proyecto de hoy: "+$("proyHoy").textContent;
+    ["Racha","Sem","Mes"].forEach(k=>$("pn"+k).textContent=$("cmp"+k).textContent);
+    $("pnEj").textContent=total; $("pnTengo").textContent=money(N(V.efectivo)); $("pnQueda").textContent=money(q); rojo("pnQueda",q);
+    $("pnDeuda").textContent=money(deudaViva()); $("pnCig").textContent=cg; $("pnTra").textContent=tg;
+    $("pnNieve").textContent=pl.length?pl[0].n:"—"; $("pnNieveS").textContent=pl.length?label(pl[0].i)+" · "+money(pl[0].v):"aún no alcanza"; }
   const plan=bola();
   $("nieve").innerHTML = plan.length ? plan.slice(0,8).map((p,k)=>`<div class="ej"><span><strong>${k+1}. ${esc(p.n)}</strong><small>${label(p.i)} · liberas ${money(p.cuota)} al mes</small></span><span class="num">${money(p.v)}</span></div>`).join("") : `<p>Con el flujo actual todavía no alcanza para adelantar ninguna.</p>`;
 }
@@ -858,11 +891,11 @@ $("deuTbl").closest("section").style.display="none";
 document.querySelectorAll(".wrap > section").forEach(s=>$("dineroMas").appendChild(s));
 $("p-dinero").appendChild(document.querySelector(".wrap > footer"));
 function verTab(t){
-  ["hoy","ejercicio","dinero","metas","proyectos"].forEach(k=>$("p-"+k).hidden=k!==t);
+  ["panel","hoy","ejercicio","dinero","metas","proyectos"].forEach(k=>$("p-"+k).hidden=k!==t);
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
   try{ localStorage.setItem("plan-tab",t); }catch(_){}
 }
-let tab="hoy"; try{ const t=localStorage.getItem("plan-tab"); if(["ejercicio","dinero","metas","proyectos"].includes(t)) tab=t; }catch(_){}
+let tab="panel";
 verTab(tab);
 let crono=null;
 document.addEventListener("click", e=>{
