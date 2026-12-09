@@ -185,6 +185,13 @@ input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent-
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#3C3C3C;color:#fff;padding:12px 18px;border-radius:16px;z-index:30;font-weight:800;max-width:90%;text-align:center}
 #toast[hidden]{display:none}
 .grupo{display:flex;flex-direction:column;gap:10px}
+#fab{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;font-size:32px;line-height:1;padding:0;z-index:20;background:var(--blue);border-color:var(--blue-dark);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+#captura{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:40;display:flex;align-items:flex-end}
+#captura[hidden]{display:none}
+#captura .hoja{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+#captura textarea{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;min-height:90px;background:#F7F7F7}
+.clas{display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
+.clas button{padding:6px 10px;font-size:12px;border-bottom-width:3px}
 </style>
 
 <div class="wrap">
@@ -198,6 +205,8 @@ input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent-
   </header>
 
   <div id="toast" hidden role="status"></div>
+  <button id="fab" aria-label="Anotar una idea">+</button>
+  <div id="captura" hidden><div class="hoja" role="dialog" aria-label="Anotar idea"><h3>💡 ¿Qué tienes en la cabeza?</h3><textarea id="capTxt" placeholder="Una idea, una tarea, algo que no quieres olvidar…"></textarea><p class="note">Sácalo de la cabeza ahora. Lo clasificas después en tu bandeja.</p><div style="display:flex;gap:8px"><button data-cap="no" style="flex:1">Cancelar</button><button class="azul" data-cap="si" style="flex:2">Guardar en bandeja</button></div></div></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="panel">Panel</button><button role="tab" data-tab="hoy">Hoy</button><button role="tab" data-tab="ejercicio">Ejercicio</button><button role="tab" data-tab="dinero">Dinero</button><button role="tab" data-tab="metas">Metas</button><button role="tab" data-tab="proyectos">Proyectos</button>
   </nav>
@@ -207,13 +216,14 @@ input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent-
     <div class="card"><div class="hrow" style="padding:0"><h3>Hoy</h3><b id="pnPts"></b></div>
       <div class="barra"><i id="pnBar" style="width:0"></i></div>
       <p class="note" id="pnProy"></p><button class="primary" data-tab="hoy" style="width:100%;padding:12px">Ir a mi día</button></div>
+    <div class="card" id="bandeja"></div>
     <div class="card" id="juego"><div class="hrow" style="padding:0"><h3>🎮 Horas de juego</h3><span class="chip" id="jNivel"></span></div>
       <p class="grande" id="jDisp"></p><p class="note" id="jSub"></p>
       <div class="barra oro"><i id="jBar" style="width:0"></i></div><p class="note" id="jNext"></p>
       <div style="display:flex;gap:8px;align-items:center"><input type="number" inputmode="numeric" id="jMin" value="30" aria-label="Minutos de juego" style="width:84px;text-align:center"><span style="flex:1">minutos</span><button class="oro" data-pa="jugar">Jugar</button></div>
       <p class="note" id="jMsg"></p>
       <details class="mas"><summary>Cómo gano horas</summary><div style="gap:6px">
-        <p>✅ Cada cosa de la rutina: <b>15 min</b></p><p>🔥 Día registrado con 70 puntos o más: <b>+30 min</b></p><p>📌 Tarea de proyecto hecha: <b>30 min</b></p><p>🏆 Proyecto terminado: <b>2 h</b></p><p class="note">Cada 5 horas ganadas subes de nivel.</p></div></details></div>
+        <p>✅ Cada cosa de la rutina: <b>15 min</b></p><p>🔥 Día registrado con 70 puntos o más: <b>+30 min</b></p><p>📌 Tarea de proyecto hecha: <b>30 min</b></p><p>🏆 Proyecto terminado: <b>2 h</b></p><p>📥 Idea clasificada en la bandeja: <b>5 min</b></p><p class="note">Cada 5 horas ganadas subes de nivel.</p></div></details></div>
     <h3>✅ Rutina de esta semana</h3><div class="card" id="pnRut"></div>
     <h3>🇺🇸 Inglés</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile t-verde"><span class="eyebrow">Duolingo</span><span class="v" id="pnDuo"></span><span class="s">días esta semana</span></div><div class="tile t-azul"><span class="eyebrow">Inglés de noche</span><span class="v" id="pnNoche"></span><span class="s">días esta semana</span></div><div class="tile t-azul"><span class="eyebrow">Minutos</span><span class="v" id="pnInMin"></span><span class="s">practicados</span></div><div class="tile "><span class="eyebrow">Meta</span><span class="v" id="pnInMeta"></span><span class="s">10 h 30 min a la semana</span></div></div>
     <h3>💪 Ejercicio</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile t-rojo"><span class="eyebrow">Repeticiones</span><span class="v" id="pnEj"></span><span class="s">esta semana</span></div><div class="tile "><span class="eyebrow">Días entrenados</span><span class="v" id="pnEjDias"></span><span class="s">esta semana</span></div><div class="tile "><span class="eyebrow">Series</span><span class="v" id="pnEjSer"></span><span class="s">esta semana</span></div><div class="tile "><span class="eyebrow">Mejor ejercicio</span><span class="v" id="pnEjTop"></span><span class="s">más repeticiones</span></div></div>
@@ -502,6 +512,7 @@ Object.assign(DEFAULTS.vida, {efectivo:0, reserva:100, proy:{a:"Mitto y Trip Pad
   ...["Flexiones normales","Flexiones de puño","Flexiones de hombros","Flexiones diamante","Flexiones rusas","Flexiones espartanas"].map(n=>({n,g:"Flexiones"})),
   ...["Sentadillas de 90 grados","Sentadillas profundas","Zancadas de lado a lado","Salto explosivo"].map(n=>({n,g:"Piernas"}))]});
 DEFAULTS.vida.juego = {usado:{}};
+DEFAULTS.vida.ideas = [];
 DEFAULTS.vida.proys = [
   {id:1,n:"Trip Pad",tipo:"trip",dias:"a",estado:"activo",nota:"Prueba de 15 días. $5 las primeras 20 unidades, $8 después. Anuncios de $1 a $2 al día.",tareas:[{t:"Cerrar el costo por pad con empaque",done:false},{t:"Preparar la publicación y el anuncio",done:false},{t:"Lanzar anuncios de $1 a $2 al día",done:false},{t:"Vender 20 unidades",done:false}]},
   {id:2,n:"Mi app de inglés",tipo:"normal",dias:"b",estado:"activo",nota:"",tareas:[{t:"Decidir qué cambios hacerle",done:false},{t:"Probar una sesión de 1 hora",done:false}]},
@@ -869,7 +880,7 @@ document.addEventListener("click", e=>{
 });
 const HABN={dios:"Orar",duo:"Duolingo 30 min",cuerpo:"Cuerpo",enfoque:"Trabajo",proyecto:"Proyecto del día",ingles:"Inglés de noche",vinculo:"Vínculos o arte"};
 const GRUPOS={a:"Lun a mié",b:"Jue y vie",c:"Sáb y dom"};
-const GJ={hab:15,bono:30,tarea:30,proy:120};
+const GJ={hab:15,bono:30,tarea:30,proy:120,idea:5};
 const hm=m=>{ m=Math.max(0,Math.round(m)); return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"; };
 const ddia=k=>{ const f=new Date(); f.setDate(f.getDate()-k); return S.vida.dias[fkey(f)]||{}; };
 const trans=()=>((new Date().getDay()+6)%7)+1;
@@ -881,6 +892,7 @@ function minGanados(){
   const V=S.vida; let m=0;
   for(const k in V.dias){ const x=V.dias[k]; m+=HAB.filter(h=>x[h]).length*GJ.hab; if(x.cerrado&&pts(x)>=70) m+=GJ.bono; }
   V.proys.forEach(p=>{ m+=p.tareas.filter(t=>t.done).length*GJ.tarea; if(p.estado==="listo") m+=GJ.proy; });
+  m+=N(V.ideasProc)*GJ.idea;
   return m;
 }
 const minUsados=()=>Object.values(S.vida.juego.usado).reduce((a,b)=>a+N(b),0);
@@ -1015,6 +1027,37 @@ document.addEventListener("input", e=>{
   else if(ds.pd!==undefined){ const P=S.vida.proys.find(p=>p.id===Number(ds.pd)); if(!P) return; P.dias=el.value; renderVida(); queueSave(); }
   else if(ds.h && el.checked) aviso(HABN[ds.h]+" ✓ · +15 min de juego");
 });
+const CLAS={accion:"⚡ Próximas acciones",algun:"🌙 Algún día / quizá",ref:"📚 Referencia"};
+let verClas=false;
+function renderBandeja(){
+  const I=S.vida.ideas, pend=I.filter(x=>!x.c), f=x=>new Date(x.f).toLocaleDateString("es-EC",{day:"numeric",month:"short"});
+  const btns=x=>`<div class="clas"><button class="primary" data-id="${x.id}" data-ic="accion">Hacer</button><button class="azul" data-id="${x.id}" data-ic="proy">Proyecto</button><button data-id="${x.id}" data-ic="algun">Algún día</button><button data-id="${x.id}" data-ic="ref">Referencia</button><button data-id="${x.id}" data-ic="borrar" style="color:var(--bad)">Borrar</button></div>`;
+  let h=`<div class="hrow" style="padding:0"><h3>📥 Bandeja de ideas</h3><span class="chip">${pend.length} por revisar</span></div>`;
+  h+= pend.length ? pend.map(x=>`<div class="fila" style="display:block"><div class="txt">${esc(x.t)}<small>${f(x)}</small></div>${btns(x)}</div>`).join("") : `<p class="note">Bandeja vacía. Cuando se te ocurra algo, toca el botón azul <b>+</b> de abajo.</p>`;
+  const cl=Object.keys(CLAS).map(k=>[k,I.filter(x=>x.c===k)]).filter(([,l])=>l.length);
+  if(cl.length){
+    h+=`<button data-iver="1" style="width:100%">${verClas?"Ocultar":"Ver"} lo clasificado (${I.filter(x=>x.c).length})</button>`;
+    if(verClas) h+=cl.map(([k,l])=>`<p class="eyebrow" style="padding-top:10px">${CLAS[k]}</p>`+l.map(x=>`<div class="fila"><div class="txt">${k==="accion"?`<label class="check"><input type="checkbox" data-ihecha="${x.id}"><span>${esc(x.t)}</span></label>`:esc(x.t)}</div><button class="ghost" data-id="${x.id}" data-ic="volver" aria-label="Devolver a la bandeja">↩</button><button class="ghost" data-id="${x.id}" data-ic="borrar" aria-label="Borrar">✕</button></div>`).join("")).join("");
+  }
+  $("bandeja").innerHTML=h;
+}
+document.addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return; const V=S.vida;
+  if(b.id==="fab"){ $("captura").hidden=false; setTimeout(()=>$("capTxt").focus(),50); return; }
+  if(b.dataset.cap){ if(b.dataset.cap==="si"){ const t=$("capTxt").value.trim(); if(!t){ $("capTxt").focus(); return; } V.ideas.unshift({id:Date.now(),t,f:Date.now(),c:null}); aviso("💡 Guardado en tu bandeja"); queueSave(); }
+    $("capTxt").value=""; $("captura").hidden=true; renderVida(); return; }
+  if(b.dataset.iver){ verClas=!verClas; renderBandeja(); return; }
+  if(!b.dataset.ic) return;
+  const id=Number(b.dataset.id), x=V.ideas.find(i=>i.id===id); if(!x) return; const c=b.dataset.ic;
+  const cuenta1=()=>{ if(!x.c) V.ideasProc=N(V.ideasProc)+1; };
+  if(c==="borrar"){ cuenta1(); V.ideas=V.ideas.filter(i=>i!==x); aviso("Borrada"); }
+  else if(c==="volver"){ x.c=null; }
+  else if(c==="proy"){ cuenta1(); V.ideas=V.ideas.filter(i=>i!==x); V.proys.push({id:Date.now(),n:x.t,tipo:"normal",dias:grupoHoy(),estado:"activo",nota:"Vino de tu bandeja de ideas",tareas:[]}); aviso("📌 Ahora es un proyecto · +5 min"); }
+  else { cuenta1(); x.c=c; aviso(CLAS[c]+" · +5 min de juego"); }
+  renderVida(); queueSave();
+});
+document.addEventListener("input", e=>{ const id=e.target.dataset.ihecha; if(!id||!e.target.checked) return; S.vida.ideas=S.vida.ideas.filter(i=>i.id!==Number(id)); aviso("✓ Hecho"); renderVida(); queueSave(); });
+$("captura").addEventListener("click", e=>{ if(e.target.id==="captura"){ $("captura").hidden=true; } });
 function renderVida(){
   const V=S.vida, d=dia();
   $("hoyFecha").textContent = new Date().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long"});
@@ -1023,7 +1066,7 @@ function renderVida(){
   $("n-cig").textContent=d.cig||0; $("n-tra").textContent=d.tra||0;
   $("sem").innerHTML = Array.from({length:7},(_,k)=>{ const f=new Date(); f.setDate(f.getDate()-6+k); const x=V.dias[fkey(f)]; return `<div>${f.toLocaleDateString("es-EC",{weekday:"short"})}<b>${x?pts(x):"·"}</b>${x?(x.cig||0)+" / "+(x.tra||0):""}</div>`; }).join("");
   $("sDeuda").textContent = money(deudaViva());
-  renderSimple(); renderHoyProy(); renderPanel(); renderEj(); renderProys();
+  renderSimple(); renderHoyProy(); renderPanel(); renderEj(); renderProys(); renderBandeja();
   document.querySelectorAll("[data-v]").forEach(e=>pon(e,V[e.dataset.v]));
   $("metas").innerHTML = METAS.map(([t,l])=>`<div class="card"><h3>${t}</h3><div class="todo">${l.map(m=>`<label class="${V.metas[m]?"done":""}"><input type="checkbox" data-m="${esc(m)}" ${V.metas[m]?"checked":""}><span>${esc(m)}</span></label>`).join("")}</div></div>`).join("");
 }
