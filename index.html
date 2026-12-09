@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Control Fabricio Noboa</title>
-<meta name="claude:search" content="Planificador personal en cuatro pestañas: registro diario de hábitos, dinero y deudas, metas por trimestre y proyectos. Se marcan casillas y se editan cifras. Fondo blanco con botones azules.">
+<meta name="claude:search" content="Planificador personal en cuatro pestañas: registro diario de hábitos, dinero y deudas, metas por trimestre y proyectos. Se marcan casillas y se editan cifras. Colores verde, azul y dorado con botones grandes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
 <style>
 /* Layout: libro de cuentas — resumen arriba, escenario de despido como pieza central, luego los libros editables (ingresos, deudas, fijos, depa) y las reglas. */
 :root{
@@ -132,6 +132,60 @@ details.mas>div{display:flex;flex-direction:column;gap:36px;padding-top:24px}
 .tiles.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:620px){.tiles.tres{grid-template-columns:1fr}}
 </style>
+<style>
+/* Tema: verde, azul y dorado, botones gruesos con relieve */
+:root{--bg:#FFFFFF;--surface:#FFFFFF;--ink:#3C3C3C;--muted:#777777;--line:#E5E5E5;
+--accent:#58CC02;--accent-dark:#58A700;--accent-soft:#D7FFB8;--blue:#1CB0F6;--blue-dark:#1899D6;--blue-soft:#DDF4FF;
+--gold:#FFC800;--gold-dark:#E5A000;--gold-soft:#FFF5D1;--warn:#FF9600;--warn-soft:#FFF0DC;--bad:#FF4B4B;--bad-soft:#FFDFE0;
+--purple:#CE82FF;--purple-dark:#A568CC;--purple-soft:#F6E8FF;
+--display:"Nunito",system-ui,sans-serif;--body:"Nunito",system-ui,sans-serif;--mono:"Nunito",system-ui,sans-serif}
+body{font-weight:600;font-variant-numeric:tabular-nums}
+h1{font-size:28px;font-weight:900;letter-spacing:-.01em}
+h2,h3{font-weight:800;letter-spacing:0}
+.eyebrow{font-weight:800;letter-spacing:.06em;color:#AFAFAF}
+.lead{font-weight:700}
+.sec-head{border-bottom:none}
+.status{background:var(--accent-soft);color:var(--accent-dark);font-weight:800}
+.card,.habito,.tbl-wrap,.controls,details.mas>summary{border:2px solid var(--line);border-radius:16px}
+.tiles{border:2px solid var(--line);border-radius:16px;background:var(--line)}
+.tile .v{font-weight:900;font-size:24px}
+.tile.good .v{color:var(--accent-dark)}
+input,select{border:2px solid var(--line);border-radius:12px;background:#F7F7F7;font-weight:700}
+input:focus,select:focus{border-color:var(--blue);outline:none}
+button{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;font-weight:800;color:var(--muted);background:#fff}
+button:active{transform:translateY(2px);border-bottom-width:2px}
+button.primary{background:var(--accent);border-color:var(--accent-dark);color:#fff;text-transform:uppercase;letter-spacing:.04em}
+button.azul{background:var(--blue);border-color:var(--blue-dark);color:#fff;text-transform:uppercase;letter-spacing:.04em}
+button.oro{background:var(--gold);border-color:var(--gold-dark);color:#4B3A00;text-transform:uppercase;letter-spacing:.04em}
+button.ghost{border-color:transparent;background:none}
+.tabs{background:#fff;border-top:2px solid var(--line)}
+.tabs button{border:2px solid transparent;border-radius:12px;background:none;color:#AFAFAF}
+.tabs button:active{transform:none}
+.tabs button[aria-selected=true]{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+.habito{border-bottom-width:4px}
+.habito:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+input[type=checkbox]{border-radius:8px;border-color:#D0D0D0;background:#fff}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent-dark)}
+.cont button{border-radius:50%;color:var(--blue)}
+.barra{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.barra i{display:block;height:100%;border-radius:99px;background:var(--accent);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08);transition:width .3s}
+.barra.azul i{background:var(--blue)} .barra.morado i{background:var(--purple)} .barra.oro i{background:var(--gold)}
+.t-verde .v{color:var(--accent-dark)} .t-azul .v{color:var(--blue)} .t-morado .v{color:var(--purple-dark)} .t-rojo .v{color:var(--bad)} .t-oro .v{color:var(--gold-dark)}
+#juego{background:var(--gold-soft);border-color:var(--gold)}
+#juego .grande{font-size:34px;font-weight:900;color:#4B3A00;line-height:1.1}
+.fila{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:2px solid var(--line)}
+.fila:last-child{border-bottom:none}
+.fila>.txt{flex:1;min-width:0}
+.fila small{display:block;color:var(--muted);font-weight:600}
+.fila input[type=number]{width:72px;flex:none;text-align:center}
+.fila button{width:auto;height:auto;border-radius:14px;padding:8px 12px;font-size:13px}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue-dark);font-size:12px;font-weight:800}
+.semana b{font-family:var(--body);font-weight:900}
+.hrow{display:flex;justify-content:space-between;font-size:14px;padding-top:8px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#3C3C3C;color:#fff;padding:12px 18px;border-radius:16px;z-index:30;font-weight:800;max-width:90%;text-align:center}
+#toast[hidden]{display:none}
+.grupo{display:flex;flex-direction:column;gap:10px}
+</style>
 
 <div class="wrap">
   <header>
@@ -143,33 +197,29 @@ details.mas>div{display:flex;flex-direction:column;gap:36px;padding-top:24px}
     <span class="status" id="saveStatus">Valores iniciales</span>
   </header>
 
+  <div id="toast" hidden role="status"></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="panel">Panel</button><button role="tab" data-tab="hoy">Hoy</button><button role="tab" data-tab="ejercicio">Ejercicio</button><button role="tab" data-tab="dinero">Dinero</button><button role="tab" data-tab="metas">Metas</button><button role="tab" data-tab="proyectos">Proyectos</button>
   </nav>
 
   <div class="panel" id="p-panel">
     <div class="sec-head"><h2>Panel de control</h2><span class="eyebrow" id="pnFecha"></span></div>
-    <div class="card"><div class="cont"><h3>Hoy</h3><b class="num" id="pnPts"></b></div>
-      <div style="height:10px;background:var(--accent-soft);border-radius:99px;overflow:hidden"><div id="pnBar" style="height:100%;width:0;background:var(--accent)"></div></div>
-      <p class="note" id="pnProy"></p><button class="primary" data-tab="hoy" style="width:100%;padding:12px">Registrar mi día</button></div>
-    <h3>Mi compromiso</h3>
-    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="tile"><span class="eyebrow">Racha</span><span class="v" id="pnRacha"></span><span class="s">días seguidos</span></div>
-      <div class="tile"><span class="eyebrow">Esta semana</span><span class="v" id="pnSem"></span><span class="s">promedio</span></div>
-      <div class="tile"><span class="eyebrow">30 días</span><span class="v" id="pnMes"></span><span class="s">días registrados</span></div>
-      <div class="tile"><span class="eyebrow">Ejercicio</span><span class="v" id="pnEj"></span><span class="s">repeticiones esta semana</span></div>
-    </div>
-    <h3>Mi dinero</h3>
-    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="tile"><span class="eyebrow">Tengo hoy</span><span class="v" id="pnTengo"></span><span class="s">cuentas y efectivo</span></div>
-      <div class="tile"><span class="eyebrow">Me queda</span><span class="v" id="pnQueda"></span><span class="s">este mes</span></div>
-      <div class="tile"><span class="eyebrow">Deuda restante</span><span class="v" id="pnDeuda"></span><span class="s">sin la entrada del depa</span></div>
-      <div class="tile"><span class="eyebrow">Próxima a eliminar</span><span class="v" id="pnNieve" style="font-size:15px"></span><span class="s" id="pnNieveS"></span></div>
-    </div>
-    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-      <div class="tile"><span class="eyebrow">Cigarrillos</span><span class="v" id="pnCig"></span><span class="s">esta semana</span></div>
-      <div class="tile"><span class="eyebrow">Tragos</span><span class="v" id="pnTra"></span><span class="s">esta semana</span></div>
-    </div>
+    <div class="card"><div class="hrow" style="padding:0"><h3>Hoy</h3><b id="pnPts"></b></div>
+      <div class="barra"><i id="pnBar" style="width:0"></i></div>
+      <p class="note" id="pnProy"></p><button class="primary" data-tab="hoy" style="width:100%;padding:12px">Ir a mi día</button></div>
+    <div class="card" id="juego"><div class="hrow" style="padding:0"><h3>🎮 Horas de juego</h3><span class="chip" id="jNivel"></span></div>
+      <p class="grande" id="jDisp"></p><p class="note" id="jSub"></p>
+      <div class="barra oro"><i id="jBar" style="width:0"></i></div><p class="note" id="jNext"></p>
+      <div style="display:flex;gap:8px;align-items:center"><input type="number" inputmode="numeric" id="jMin" value="30" aria-label="Minutos de juego" style="width:84px;text-align:center"><span style="flex:1">minutos</span><button class="oro" data-pa="jugar">Jugar</button></div>
+      <p class="note" id="jMsg"></p>
+      <details class="mas"><summary>Cómo gano horas</summary><div style="gap:6px">
+        <p>✅ Cada cosa de la rutina: <b>15 min</b></p><p>🔥 Día registrado con 70 puntos o más: <b>+30 min</b></p><p>📌 Tarea de proyecto hecha: <b>30 min</b></p><p>🏆 Proyecto terminado: <b>2 h</b></p><p class="note">Cada 5 horas ganadas subes de nivel.</p></div></details></div>
+    <h3>✅ Rutina de esta semana</h3><div class="card" id="pnRut"></div>
+    <h3>🇺🇸 Inglés</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile t-verde"><span class="eyebrow">Duolingo</span><span class="v" id="pnDuo"></span><span class="s">días esta semana</span></div><div class="tile t-azul"><span class="eyebrow">Inglés de noche</span><span class="v" id="pnNoche"></span><span class="s">días esta semana</span></div><div class="tile t-azul"><span class="eyebrow">Minutos</span><span class="v" id="pnInMin"></span><span class="s">practicados</span></div><div class="tile "><span class="eyebrow">Meta</span><span class="v" id="pnInMeta"></span><span class="s">10 h 30 min a la semana</span></div></div>
+    <h3>💪 Ejercicio</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile t-rojo"><span class="eyebrow">Repeticiones</span><span class="v" id="pnEj"></span><span class="s">esta semana</span></div><div class="tile "><span class="eyebrow">Días entrenados</span><span class="v" id="pnEjDias"></span><span class="s">esta semana</span></div><div class="tile "><span class="eyebrow">Series</span><span class="v" id="pnEjSer"></span><span class="s">esta semana</span></div><div class="tile "><span class="eyebrow">Mejor ejercicio</span><span class="v" id="pnEjTop"></span><span class="s">más repeticiones</span></div></div>
+    <h3>📌 Proyectos</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile t-morado"><span class="eyebrow">En marcha</span><span class="v" id="pnPAct"></span><span class="s">proyectos</span></div><div class="tile t-verde"><span class="eyebrow">Terminados</span><span class="v" id="pnPFin"></span><span class="s">proyectos</span></div><div class="tile t-morado"><span class="eyebrow">Avance</span><span class="v" id="pnPAv"></span><span class="s">tareas hechas</span></div><div class="tile "><span class="eyebrow">Hoy toca</span><span class="v" id="pnPHoy"></span><span class="s">según el día</span></div></div>
+    <h3>🔥 Mi compromiso</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile t-oro"><span class="eyebrow">Racha</span><span class="v" id="pnRacha"></span><span class="s">días seguidos cumplidos</span></div><div class="tile t-verde"><span class="eyebrow">Esta semana</span><span class="v" id="pnSem"></span><span class="s">promedio de mis días</span></div><div class="tile "><span class="eyebrow">Últimos 30 días</span><span class="v" id="pnMes"></span><span class="s">días registrados</span></div><div class="tile t-rojo"><span class="eyebrow">Cigarrillos / tragos</span><span class="v" id="pnVic"></span><span class="s">esta semana</span></div></div>
+    <h3>💵 Mi dinero</h3><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="tile "><span class="eyebrow">Tengo hoy</span><span class="v" id="pnTengo"></span><span class="s">cuentas y efectivo</span></div><div class="tile "><span class="eyebrow">Me queda</span><span class="v" id="pnQueda"></span><span class="s">este mes</span></div><div class="tile "><span class="eyebrow">Deuda restante</span><span class="v" id="pnDeuda"></span><span class="s">sin la entrada del depa</span></div><div class="tile"><span class="eyebrow">Próxima a eliminar</span><span class="v" id="pnNieve" style="font-size:16px"></span><span class="s" id="pnNieveS"></span></div></div>
   </div>
 
   <div class="panel" id="p-hoy" hidden>
@@ -195,6 +245,7 @@ details.mas>div{display:flex;flex-direction:column;gap:36px;padding-top:24px}
         <p class="note">Después: un vaso de agua, 15 flexiones o salir a caminar. El antojo sube y baja.</p>
       </div>
     </div>
+    <div class="card" id="hoyProy"></div>
     <div class="card"><button id="cierra" class="primary" style="width:100%;padding:14px;font-size:16px">Registrar mi día</button><p class="note" id="cierraTxt"></p></div>
     <div class="card"><h3>Mi compromiso</h3>
       <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -205,12 +256,16 @@ details.mas>div{display:flex;flex-direction:column;gap:36px;padding-top:24px}
       </div>
       <p class="note">Un día cumplido es uno registrado con 70 puntos o más (5 de 7 cosas).</p></div>
     <div class="card"><h3>Últimos 7 días</h3><div class="semana" id="sem"></div><p class="note">Arriba los puntos, abajo cigarrillos / tragos.</p></div>
-    <details class="mas"><summary>Cambiar mis proyectos de la semana</summary><div style="gap:10px"><div class="field"><label>Lunes a miércoles</label><input type="text" data-p="a"></div><div class="field"><label>Jueves y viernes</label><input type="text" data-p="b"></div><div class="field"><label>Sábado y domingo</label><input type="text" data-p="c"></div></div></details>
+    
   </div>
 
   <div class="panel" id="p-ejercicio" hidden>
-    <div class="card"><h3 id="ejTot">Esta semana</h3><p class="note">Escribe las repeticiones y toca +. Si dejas la casilla vacía, + suma 1. Con − restas.</p><div id="ejLista"></div></div>
-    <div class="card"><h3>Agregar ejercicio</h3><div class="form-grid"><div class="field"><label for="ejNom">Nombre</label><input type="text" id="ejNom"></div><div class="field"><label for="ejGru">Grupo</label><select id="ejGru"><option>Flexiones</option><option>Piernas</option><option>Otros</option></select></div></div><button class="primary" data-ejadd="1">Agregar</button></div>
+    <div class="card"><div class="hrow" style="padding:0"><h3>💪 Hoy</h3><span class="chip" id="ejHoy"></span></div>
+      <div class="semana" id="ejSem"></div><p class="note">Repeticiones por día de esta semana.</p></div>
+    <div class="card"><h3>Registrar repeticiones</h3><p class="note">Escribe cuántas hiciste en la serie y toca <b>Registrar</b>. Puedes registrar varias series del mismo ejercicio.</p>
+      <div id="ejLista"></div>
+      <button data-ejundo="1" style="width:100%">Deshacer la última serie</button></div>
+    <div class="card"><h3>Agregar ejercicio</h3><div class="form-grid"><div class="field"><label for="ejNom">Nombre</label><input type="text" id="ejNom"></div><div class="field"><label for="ejGru">Grupo</label><select id="ejGru"><option>Flexiones</option><option>Piernas</option><option>Otros</option></select></div></div><button class="azul" data-ejadd="1" style="width:100%">Agregar ejercicio</button></div>
   </div>
 
   <div class="panel" id="p-dinero" hidden>
@@ -233,23 +288,9 @@ details.mas>div{display:flex;flex-direction:column;gap:36px;padding-top:24px}
   </div>
 
   <div class="panel" id="p-proyectos" hidden>
-    <div class="card"><h3>Trip Pad · prueba de 15 días</h3>
-      <div class="form-grid">
-        <div class="field"><label for="tCosto">Costo por pad con empaque</label><input type="number" id="tCosto" data-t="costo" step="0.1"></div>
-        <div class="field"><label for="tPauta">Gastado en anuncios</label><input type="number" id="tPauta" data-t="pauta"></div>
-        <div class="field"><label for="tU5">Vendidos a $5</label><input type="number" id="tU5" data-t="u5"></div>
-        <div class="field"><label for="tU8">Vendidos a $8</label><input type="number" id="tU8" data-t="u8"></div>
-      </div>
-      <div class="kv" id="tripKv"></div>
-      <p class="note">$5 para las primeras 20 unidades, $8 después. Anuncios de $1 a $2 al día. Meta: 20 vendidos.</p>
-    </div>
-    <div class="card"><h3>LinkedIn esta semana</h3><div class="todo">
-      <label><input type="checkbox" data-s="mar"><span>Martes: un aprendizaje de ventas (Sandler), sin nombrar clientes</span></label>
-      <label><input type="checkbox" data-s="jue"><span>Jueves: un caso práctico de IA o Workspace</span></label>
-      <label><input type="checkbox" data-s="sab"><span>Sábado: hábitos, creatividad o un libro</span></label>
-    </div></div>
-    <div class="card"><h3>Creativo</h3><p>Viernes: DJ o beats. Sábado: una cápsula de video con IA o una letra. Primero: teaser de 30 segundos de La Noche Púrpura para Mitto.</p></div>
-    <div class="card"><h3>En espera</h3><p class="note">Acta Pro: antes de venderlo, confirmar licencia o permiso del autor original. IA para empresas: revisar primero tu contrato con Xertica.</p></div>
+    <div class="card"><h3>Nuevo proyecto</h3><div class="form-grid"><div class="field"><label for="pNom">Nombre</label><input type="text" id="pNom"></div><div class="field"><label for="pDia">¿Qué días?</label><select id="pDia"><option value="a">Lunes a miércoles</option><option value="b">Jueves y viernes</option><option value="c">Sábado y domingo</option></select></div></div><button class="azul" data-pa="nuevo" style="width:100%">Agregar proyecto</button></div>
+    <h3>📌 En marcha</h3><div class="grupo" id="proysAct"></div>
+    <h3>🏆 Terminados</h3><div class="grupo" id="proysFin"></div>
   </div>
 
   <!-- POSTURA -->
@@ -459,6 +500,13 @@ DEFAULTS.real = {};
 Object.assign(DEFAULTS.vida, {efectivo:0, reserva:100, proy:{a:"Mitto y Trip Pad", b:"Mi app de inglés", c:"Terminar lo pendiente o un curso"}, ej:[
   ...["Flexiones normales","Flexiones de puño","Flexiones de hombros","Flexiones diamante","Flexiones rusas","Flexiones espartanas"].map(n=>({n,g:"Flexiones"})),
   ...["Sentadillas de 90 grados","Sentadillas profundas","Zancadas de lado a lado","Salto explosivo"].map(n=>({n,g:"Piernas"}))]});
+DEFAULTS.vida.juego = {usado:{}};
+DEFAULTS.vida.proys = [
+  {id:1,n:"Trip Pad",tipo:"trip",dias:"a",estado:"activo",nota:"Prueba de 15 días. $5 las primeras 20 unidades, $8 después. Anuncios de $1 a $2 al día.",tareas:[{t:"Cerrar el costo por pad con empaque",done:false},{t:"Preparar la publicación y el anuncio",done:false},{t:"Lanzar anuncios de $1 a $2 al día",done:false},{t:"Vender 20 unidades",done:false}]},
+  {id:2,n:"Mi app de inglés",tipo:"normal",dias:"b",estado:"activo",nota:"",tareas:[{t:"Decidir qué cambios hacerle",done:false},{t:"Probar una sesión de 1 hora",done:false}]},
+  {id:3,n:"LinkedIn",tipo:"normal",dias:"c",estado:"activo",nota:"Martes ventas (Sandler), jueves IA o Workspace, sábado hábitos o un libro.",tareas:[{t:"Publicar el martes",done:false},{t:"Publicar el jueves",done:false},{t:"Publicar el sábado",done:false}]},
+  {id:4,n:"Acta Pro",tipo:"normal",dias:"c",estado:"activo",nota:"Antes de venderlo, confirmar licencia o permiso del autor original.",tareas:[{t:"Revisar la licencia del original",done:false}]}
+];
 const clone = o => JSON.parse(JSON.stringify(o));
 let S = clone(DEFAULTS);
 let db = null, readOnly = false, saveTimer = null, lastUpdated = "";
@@ -809,6 +857,23 @@ document.addEventListener("click", e=>{
   else return;
   renderEditors(); queueSave();
 });
+const HABN={dios:"Orar",duo:"Duolingo 30 min",cuerpo:"Cuerpo",enfoque:"Trabajo",proyecto:"Proyecto del día",ingles:"Inglés de noche",vinculo:"Vínculos o arte"};
+const GRUPOS={a:"Lun a mié",b:"Jue y vie",c:"Sáb y dom"};
+const GJ={hab:15,bono:30,tarea:30,proy:120};
+const hm=m=>{ m=Math.max(0,Math.round(m)); return Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"; };
+const ddia=k=>{ const f=new Date(); f.setDate(f.getDate()-k); return S.vida.dias[fkey(f)]||{}; };
+const trans=()=>((new Date().getDay()+6)%7)+1;
+const grupoHoy=()=>{ const h=new Date().getDay(); return h>=1&&h<=3?"a":(h===4||h===5?"b":"c"); };
+const sumaReps=x=>Object.values((x&&x.reps)||{}).reduce((a,b)=>a+N(b),0);
+let toastT=null;
+function aviso(t){ const e=$("toast"); e.textContent=t; e.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>e.hidden=true,2400); }
+function minGanados(){
+  const V=S.vida; let m=0;
+  for(const k in V.dias){ const x=V.dias[k]; m+=HAB.filter(h=>x[h]).length*GJ.hab; if(x.cerrado&&pts(x)>=70) m+=GJ.bono; }
+  V.proys.forEach(p=>{ m+=p.tareas.filter(t=>t.done).length*GJ.tarea; if(p.estado==="listo") m+=GJ.proy; });
+  return m;
+}
+const minUsados=()=>Object.values(S.vida.juego.usado).reduce((a,b)=>a+N(b),0);
 function semanaReps(n){ const f=new Date(); f.setDate(f.getDate()-((f.getDay()+6)%7)); let t=0; for(let k=0;k<7;k++){ t+=N(((S.vida.dias[fkey(f)]||{}).reps||{})[n]); f.setDate(f.getDate()+1); } return t; }
 function bola(){
   const reserva=N(S.vida.reserva), pagadas=new Set(), plan=[]; let caja=0;
@@ -827,46 +892,119 @@ function bola(){
   return plan;
 }
 function renderPanel(){
-  const V=S.vida, h=new Date().getDay(), d=dia();
-  $("proyHoy").textContent = h>=1&&h<=3 ? V.proy.a : (h===4||h===5 ? V.proy.b : V.proy.c);
-  document.querySelectorAll("[data-p]").forEach(e=>pon(e,V.proy[e.dataset.p]));
+  const V=S.vida, d=dia(), tr=trans(), p=pts(d);
   $("sSueldo").textContent = money(N(S.ing.neto));
-  const dd=k=>{ const f=new Date(); f.setDate(f.getDate()-k); return V.dias[fkey(f)]||{}; };
-  const cz=$("cierra"); cz.textContent = d.cerrado ? "Día registrado ✓ · "+pts(d)+" de 100" : "Registrar mi día"; cz.className = d.cerrado ? "" : "primary";
+  const cz=$("cierra"); cz.textContent = d.cerrado ? "Día registrado ✓ · "+p+" de 100" : "Registrar mi día"; cz.className = d.cerrado ? "" : "primary";
   $("cierraTxt").textContent = d.cerrado ? "Toca de nuevo si quieres reabrirlo y seguir anotando." : "Al terminar el día, toca para guardarlo en tu compromiso.";
-  let racha=0; for(let k=d.cerrado?0:1;k<400;k++){ const x=dd(k); if(x.cerrado&&pts(x)>=70) racha++; else break; }
-  const tr=((new Date().getDay()+6)%7)+1; let sp=0,cg=0,tg=0; for(let k=0;k<tr;k++){ const x=dd(k); sp+=pts(x); cg+=N(x.cig); tg+=N(x.tra); }
-  let reg=0; for(let k=0;k<30;k++) if(dd(k).cerrado) reg++;
-  $("cmpRacha").textContent=racha; $("cmpSem").textContent=Math.round(sp/tr)+"%"; $("cmpMes").textContent=reg+" de 30"; $("cmpVic").textContent=cg+" / "+tg;
-  let total=0;
-  $("ejLista").innerHTML = ["Flexiones","Piernas","Otros"].map(g=>{
+  let racha=0; for(let k=d.cerrado?0:1;k<400;k++){ const x=ddia(k); if(x.cerrado&&pts(x)>=70) racha++; else break; }
+  let sp=0,cg=0,tg=0,reps=0,dEj=0,ser=0; const porEj={};
+  for(let k=0;k<tr;k++){ const x=ddia(k); sp+=pts(x); cg+=N(x.cig); tg+=N(x.tra); const r=sumaReps(x); reps+=r; if(r>0) dEj++; ser+=(x.sets||[]).length; for(const n in (x.reps||{})) porEj[n]=(porEj[n]||0)+N(x.reps[n]); }
+  let reg=0; for(let k=0;k<30;k++) if(ddia(k).cerrado) reg++;
+  const cnt=h=>{ let c=0; for(let k=0;k<tr;k++) if(ddia(k)[h]) c++; return c; };
+  const sem=Math.round(sp/tr)+"%";
+  $("cmpRacha").textContent=racha; $("cmpSem").textContent=sem; $("cmpMes").textContent=reg+" de 30"; $("cmpVic").textContent=cg+" / "+tg;
+  $("pnRacha").textContent=racha; $("pnSem").textContent=sem; $("pnMes").textContent=reg+" de 30"; $("pnVic").textContent=cg+" / "+tg;
+  $("pnFecha").textContent=new Date().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"short"});
+  $("pnPts").textContent=p+" de 100"+(d.cerrado?" ✓":""); $("pnBar").style.width=p+"%";
+  $("pnProy").textContent="Proyecto de hoy: "+$("proyHoy").textContent;
+  $("pnRut").innerHTML = HAB.map(h=>{ const c=cnt(h); return `<div class="hrow"><span>${HABN[h]}</span><b>${c} de ${tr}</b></div><div class="barra"><i style="width:${Math.round(c*100/tr)}%"></i></div>`; }).join("");
+  const du=cnt("duo"), no=cnt("ingles");
+  $("pnDuo").textContent=du+" de "+tr; $("pnNoche").textContent=no+" de "+tr; $("pnInMin").textContent=(du*30+no*60)+" min"; $("pnInMeta").textContent=Math.round((du*30+no*60)*100/630)+"%";
+  const top=Object.entries(porEj).sort((a,b)=>b[1]-a[1])[0];
+  $("pnEj").textContent=reps; $("pnEjDias").textContent=dEj+" de "+tr; $("pnEjSer").textContent=ser; $("pnEjTop").textContent=top?top[0]+" ("+top[1]+")":"—"; $("pnEjTop").style.fontSize="15px";
+  const act=V.proys.filter(x=>x.estado!=="listo"), fin=V.proys.filter(x=>x.estado==="listo");
+  const tt=act.reduce((a,x)=>a+x.tareas.length,0), th=act.reduce((a,x)=>a+x.tareas.filter(t=>t.done).length,0);
+  $("pnPAct").textContent=act.length; $("pnPFin").textContent=fin.length; $("pnPAv").textContent=tt?Math.round(th*100/tt)+"%":"—";
+  $("pnPHoy").textContent=act.filter(x=>x.dias===grupoHoy()).map(x=>x.n).join(", ")||"—"; $("pnPHoy").style.fontSize="15px";
+  const gan=minGanados(), us=minUsados(), disp=gan-us, hoyUs=N(V.juego.usado[fkey(new Date())]);
+  $("jDisp").textContent=hm(disp)+" para jugar"; $("jSub").textContent="Ganaste "+hm(gan)+" · usaste "+hm(us)+(hoyUs?" · hoy jugaste "+hoyUs+" min":"");
+  $("jNivel").textContent="Nivel "+(1+Math.floor(gan/300)); $("jBar").style.width=Math.round((gan%300)*100/300)+"%"; $("jNext").textContent="Te faltan "+hm(300-gan%300)+" ganadas para el siguiente nivel.";
+  $("jMsg").innerHTML = hoyUs ? `<button class="ghost" data-pa="jdeshacer" style="padding:4px 0">Corregir: quitar lo que jugué hoy</button>` : "";
+  const pl=bola(), q=cuenta(mesHoy()).queda;
+  $("pnTengo").textContent=money(N(V.efectivo)); $("pnQueda").textContent=money(q); $("pnQueda").style.color=q<0?"var(--bad)":"";
+  $("pnDeuda").textContent=money(deudaViva());
+  $("pnNieve").textContent=pl.length?pl[0].n:"—"; $("pnNieveS").textContent=pl.length?label(pl[0].i)+" · "+money(pl[0].v):"aún no alcanza";
+  $("nieve").innerHTML = pl.length ? pl.slice(0,8).map((x,k)=>`<div class="ej"><span><strong>${k+1}. ${esc(x.n)}</strong><small>${label(x.i)} · liberas ${money(x.cuota)} al mes</small></span><span class="num">${money(x.v)}</span></div>`).join("") : `<p>Con el flujo actual todavía no alcanza para adelantar ninguna.</p>`;
+}
+function renderHoyProy(){
+  const V=S.vida, lista=V.proys.filter(p=>p.estado!=="listo"&&p.dias===grupoHoy());
+  $("proyHoy").textContent = lista.length ? lista.map(p=>p.n).join(" y ") : "Sin proyecto para hoy";
+  $("hoyProy").innerHTML = `<h3>📌 Proyecto de hoy · ${GRUPOS[grupoHoy()]}</h3>` + (lista.length ? lista.map(p=>{ const ti=p.tareas.findIndex(t=>!t.done); return `<div class="fila"><div class="txt"><strong>${esc(p.n)}</strong><small>${ti<0?"Sin tareas pendientes. Agrega una o márcalo listo en Proyectos.":"Siguiente: "+esc(p.tareas[ti].t)}</small></div>${ti<0?"":`<button class="primary" data-pa="hecha" data-pid="${p.id}" data-ti="${ti}">Hecha</button>`}</div>`; }).join("") : `<p class="note">No hay proyecto para hoy. Agrega uno en Proyectos.</p>`);
+}
+function renderEj(){
+  const V=S.vida, d=dia(), reps=d.reps||{};
+  $("ejHoy").textContent=sumaReps(d)+" reps · "+(d.sets||[]).length+" series";
+  const lu=new Date(); lu.setDate(lu.getDate()-((lu.getDay()+6)%7));
+  $("ejSem").innerHTML=Array.from({length:7},(_,k)=>{ const f=new Date(lu); f.setDate(lu.getDate()+k); const r=sumaReps(V.dias[fkey(f)]); return `<div>${f.toLocaleDateString("es-EC",{weekday:"short"})}<b style="color:${r?"var(--accent-dark)":"#CFCFCF"}">${r||"·"}</b></div>`; }).join("");
+  $("ejLista").innerHTML=["Flexiones","Piernas","Otros"].map(g=>{
     const l=V.ej.map((x,ix)=>[x,ix]).filter(p=>p[0].g===g); if(!l.length) return "";
-    return `<p class="eyebrow" style="padding-top:12px">${g}</p>`+l.map(([x,ix])=>{ const s=semanaReps(x.n); total+=s; return `<div class="ej"><span>${esc(x.n)}<small>hoy ${N((d.reps||{})[x.n])} · semana ${s}${x.c?` · <a href="#" data-ejdel="${ix}">quitar</a>`:""}</small></span><input type="number" inputmode="numeric" id="rep${ix}" placeholder="reps" aria-label="Repeticiones de ${esc(x.n)}"><button data-ej="${ix}" data-sg="-1" aria-label="Restar">−</button><button data-ej="${ix}" data-sg="1" aria-label="Sumar">+</button></div>`; }).join("");
+    return `<p class="eyebrow" style="padding-top:12px">${g}</p>`+l.map(([x,ix])=>`<div class="fila"><div class="txt">${esc(x.n)}<small>hoy ${N(reps[x.n])} · semana ${semanaReps(x.n)} · <a href="#" data-ejdel="${ix}" style="color:var(--muted)">quitar</a></small></div><input type="number" inputmode="numeric" id="rep${ix}" placeholder="reps" aria-label="Repeticiones de ${esc(x.n)}"><button class="primary" data-ej="${ix}">Registrar</button></div>`).join("");
   }).join("");
-  $("ejTot").textContent = "Esta semana: "+total+" repeticiones";
-  { const pl=bola(), q=cuenta(mesHoy()).queda, p=pts(d), rojo=(id,v)=>{ $(id).style.color=v<0?"var(--bad)":""; };
-    $("pnFecha").textContent=new Date().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"short"});
-    $("pnPts").textContent=p+" de 100"+(d.cerrado?" ✓":""); $("pnBar").style.width=p+"%"; $("pnProy").textContent="Proyecto de hoy: "+$("proyHoy").textContent;
-    ["Racha","Sem","Mes"].forEach(k=>$("pn"+k).textContent=$("cmp"+k).textContent);
-    $("pnEj").textContent=total; $("pnTengo").textContent=money(N(V.efectivo)); $("pnQueda").textContent=money(q); rojo("pnQueda",q);
-    $("pnDeuda").textContent=money(deudaViva()); $("pnCig").textContent=cg; $("pnTra").textContent=tg;
-    $("pnNieve").textContent=pl.length?pl[0].n:"—"; $("pnNieveS").textContent=pl.length?label(pl[0].i)+" · "+money(pl[0].v):"aún no alcanza"; }
-  const plan=bola();
-  $("nieve").innerHTML = plan.length ? plan.slice(0,8).map((p,k)=>`<div class="ej"><span><strong>${k+1}. ${esc(p.n)}</strong><small>${label(p.i)} · liberas ${money(p.cuota)} al mes</small></span><span class="num">${money(p.v)}</span></div>`).join("") : `<p>Con el flujo actual todavía no alcanza para adelantar ninguna.</p>`;
+}
+let borrando=null;
+function marcaProy(P){ if(P.dias===grupoHoy() && !dia().proyecto){ guardaDia("proyecto",true); setTimeout(()=>aviso("Proyecto del día ✓ · +45 min de juego"),900); } }
+function actualizaTrip(){
+  const T=S.vida.trip, u=N(T.u5)+N(T.u8), ing=5*N(T.u5)+8*N(T.u8), gan=ing-u*N(T.costo)-N(T.pauta);
+  const f2 = v => (v<0?"−":"")+"$"+Math.abs(v).toFixed(2);
+  document.querySelectorAll("[data-tripkv]").forEach(e=>e.innerHTML=`<span>Vendidos</span><span class="num">${u} de 20</span><span>Ingresos</span><span class="num">${f2(ing)}</span><span>Anuncios por venta</span><span class="num">${u?f2(N(T.pauta)/u):"—"}</span><span class="tot">Ganancia</span><span class="num tot">${N(T.costo)>0?f2(gan):"pon el costo"}</span>`);
+}
+function renderProys(){
+  const V=S.vida, B=`style="width:auto"`;
+  const opts=p=>Object.entries(GRUPOS).map(([k,v])=>`<option value="${k}" ${p.dias===k?"selected":""}>${v}</option>`).join("");
+  const trip=`<p class="eyebrow" style="padding-top:8px">Números de la prueba</p><div class="form-grid">${[["costo","Costo por pad con empaque"],["pauta","Gastado en anuncios"],["u5","Vendidos a $5"],["u8","Vendidos a $8"]].map(([k,t])=>`<label class="field"><span class="lbl">${t}</span><input type="number" inputmode="decimal" data-t="${k}"></label>`).join("")}</div><div class="kv" data-tripkv></div>`;
+  const card=p=>{ const tot=p.tareas.length, hec=p.tareas.filter(t=>t.done).length, pc=tot?Math.round(hec*100/tot):0;
+    return `<div class="card"><div class="hrow" style="padding:0;align-items:center;gap:8px"><h3>${esc(p.n)}</h3><select data-pd="${p.id}" aria-label="Días de ${esc(p.n)}" style="width:auto">${opts(p)}</select></div>
+      <div class="barra morado"><i style="width:${pc}%"></i></div><p class="note">${hec} de ${tot} tareas · ${pc}%</p>${p.nota?`<p class="note">${esc(p.nota)}</p>`:""}
+      <div>${p.tareas.map((t,i)=>`<div class="fila"><label class="check txt"><input type="checkbox" data-pt="${p.id}" data-ti="${i}" ${t.done?"checked":""}><span style="${t.done?"text-decoration:line-through;color:var(--muted)":""}">${esc(t.t)}</span></label><button class="ghost" data-pa="qtarea" data-pid="${p.id}" data-ti="${i}" aria-label="Quitar tarea">✕</button></div>`).join("")}</div>
+      <div style="display:flex;gap:8px"><input type="text" id="nt${p.id}" placeholder="Nueva tarea" style="flex:1"><button class="azul" data-pa="tarea" data-pid="${p.id}" ${B}>Agregar</button></div>
+      ${p.tipo==="trip"?trip:""}
+      <div style="display:flex;gap:8px;padding-top:6px"><button class="primary" data-pa="listo" data-pid="${p.id}" style="flex:2">Marcar listo ✓</button><button data-pa="borrar" data-pid="${p.id}" style="flex:1;color:var(--bad)">${borrando===p.id?"¿Seguro? Toca otra vez":"Eliminar"}</button></div></div>`; };
+  const act=V.proys.filter(p=>p.estado!=="listo"), fin=V.proys.filter(p=>p.estado==="listo");
+  $("proysAct").innerHTML = act.length ? act.map(card).join("") : `<p class="note">No tienes proyectos en marcha. Agrega uno arriba.</p>`;
+  $("proysFin").innerHTML = fin.length ? `<div class="card">${fin.map(p=>`<div class="fila"><div class="txt"><strong>🏆 ${esc(p.n)}</strong><small>Listo el ${esc(p.fin||"")} · ${p.tareas.filter(t=>t.done).length} de ${p.tareas.length} tareas</small></div><button data-pa="reabrir" data-pid="${p.id}">Reabrir</button><button data-pa="borrar" data-pid="${p.id}" style="color:var(--bad)">${borrando===p.id?"¿Seguro?":"Quitar"}</button></div>`).join("")}</div>` : `<p class="note">Cuando marques un proyecto como listo aparece aquí y ganas 2 horas de juego.</p>`;
+  document.querySelectorAll("[data-t]").forEach(e=>pon(e,V.trip[e.dataset.t]));
+  actualizaTrip();
 }
 document.addEventListener("click", e=>{
   const q=e.target.closest("[data-ejdel]");
   if(q){ e.preventDefault(); S.vida.ej.splice(+q.dataset.ejdel,1); renderVida(); queueSave(); return; }
   const b=e.target.closest("button"); if(!b) return;
+  const V=S.vida, a=b.dataset.pa, pid=Number(b.dataset.pid), P=V.proys.find(p=>p.id===pid);
   if(b.dataset.ej!==undefined){
-    const x=S.vida.ej[+b.dataset.ej], v=Math.round(N($("rep"+b.dataset.ej).value))||1;
-    const r=Object.assign({}, dia().reps); r[x.n]=Math.max(0,N(r[x.n])+v*Number(b.dataset.sg)); guardaDia("reps",r);
+    const x=V.ej[+b.dataset.ej], inp=$("rep"+b.dataset.ej), v=Math.round(N(inp.value));
+    if(v<=0){ aviso("Escribe cuántas repeticiones hiciste"); inp.focus(); return; }
+    const r=Object.assign({}, dia().reps); r[x.n]=N(r[x.n])+v; guardaDia("reps",r);
+    guardaDia("sets",[...(dia().sets||[]),{n:x.n,r:v}]);
+    if(!dia().cuerpo){ guardaDia("cuerpo",true); aviso("Registrado: "+v+" "+x.n.toLowerCase()+" · Cuerpo ✓ +15 min de juego"); } else aviso("Registrado: "+v+" "+x.n.toLowerCase());
+  } else if(b.dataset.ejundo){
+    const s=[...(dia().sets||[])], u=s.pop(); if(!u){ aviso("Hoy no hay series para deshacer"); return; }
+    const r=Object.assign({}, dia().reps); r[u.n]=Math.max(0,N(r[u.n])-u.r); guardaDia("reps",r); guardaDia("sets",s); aviso("Deshecho: "+u.r+" "+u.n.toLowerCase());
   } else if(b.dataset.ejadd){
-    const n=$("ejNom").value.trim(); if(!n || S.vida.ej.some(x=>x.n===n)) return; S.vida.ej.push({n,g:$("ejGru").value,c:true}); $("ejNom").value="";
-  } else return;
-  renderVida(); queueSave();
+    const n=$("ejNom").value.trim(); if(!n){ aviso("Escribe el nombre del ejercicio"); return; } if(V.ej.some(x=>x.n===n)) return; V.ej.push({n,g:$("ejGru").value,c:true}); $("ejNom").value=""; aviso("Ejercicio agregado");
+  } else if(a==="nuevo"){
+    const n=$("pNom").value.trim(); if(!n){ aviso("Ponle un nombre al proyecto"); return; }
+    V.proys.push({id:Date.now(),n,tipo:"normal",dias:$("pDia").value,estado:"activo",nota:"",tareas:[]}); $("pNom").value=""; aviso("Proyecto agregado. Ponle tareas");
+  } else if(a==="tarea"&&P){ const t=$("nt"+pid).value.trim(); if(!t) return; P.tareas.push({t,done:false}); }
+  else if(a==="qtarea"&&P){ P.tareas.splice(Number(b.dataset.ti),1); }
+  else if(a==="hecha"&&P){ P.tareas[Number(b.dataset.ti)].done=true; aviso("Tarea hecha · +30 min de juego"); marcaProy(P); }
+  else if(a==="listo"&&P){ P.estado="listo"; P.fin=new Date().toLocaleDateString("es-EC",{day:"numeric",month:"short"}); aviso("🏆 Proyecto listo · +2 h de juego"); }
+  else if(a==="reabrir"&&P){ P.estado="activo"; P.fin=""; }
+  else if(a==="borrar"&&P){ if(borrando!==pid){ borrando=pid; renderProys(); return; } V.proys=V.proys.filter(p=>p.id!==pid); }
+  else if(a==="jugar"){
+    const m=Math.round(N($("jMin").value)), disp=minGanados()-minUsados();
+    if(m<=0){ aviso("Escribe cuántos minutos vas a jugar"); return; }
+    if(m>disp){ $("jMsg").textContent="Te faltan "+hm(m-disp)+". Cumple tu rutina o una tarea y vuelve."; return; }
+    const k=fkey(new Date()); V.juego.usado[k]=N(V.juego.usado[k])+m; aviso("🎮 A jugar "+m+" min. ¡Te lo ganaste!");
+  } else if(a==="jdeshacer"){ delete V.juego.usado[fkey(new Date())]; }
+  else return;
+  borrando=null; renderVida(); queueSave();
 });
-document.addEventListener("input", e=>{ const k=e.target.dataset.p; if(!k) return; S.vida.proy[k]=e.target.value; renderVida(); queueSave(); });
+document.addEventListener("input", e=>{
+  const el=e.target, ds=el.dataset;
+  if(ds.pt!==undefined){ const P=S.vida.proys.find(p=>p.id===Number(ds.pt)); if(!P) return; P.tareas[Number(ds.ti)].done=el.checked; if(el.checked){ aviso("Tarea hecha · +30 min de juego"); marcaProy(P); } renderVida(); queueSave(); }
+  else if(ds.pd!==undefined){ const P=S.vida.proys.find(p=>p.id===Number(ds.pd)); if(!P) return; P.dias=el.value; renderVida(); queueSave(); }
+  else if(ds.h && el.checked) aviso(HABN[ds.h]+" ✓ · +15 min de juego");
+});
 function renderVida(){
   const V=S.vida, d=dia();
   $("hoyFecha").textContent = new Date().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long"});
@@ -875,14 +1013,9 @@ function renderVida(){
   $("n-cig").textContent=d.cig||0; $("n-tra").textContent=d.tra||0;
   $("sem").innerHTML = Array.from({length:7},(_,k)=>{ const f=new Date(); f.setDate(f.getDate()-6+k); const x=V.dias[fkey(f)]; return `<div>${f.toLocaleDateString("es-EC",{weekday:"short"})}<b>${x?pts(x):"·"}</b>${x?(x.cig||0)+" / "+(x.tra||0):""}</div>`; }).join("");
   $("sDeuda").textContent = money(deudaViva());
-  renderSimple(); renderPanel();
+  renderSimple(); renderHoyProy(); renderPanel(); renderEj(); renderProys();
   document.querySelectorAll("[data-v]").forEach(e=>pon(e,V[e.dataset.v]));
   $("metas").innerHTML = METAS.map(([t,l])=>`<div class="card"><h3>${t}</h3><div class="todo">${l.map(m=>`<label class="${V.metas[m]?"done":""}"><input type="checkbox" data-m="${esc(m)}" ${V.metas[m]?"checked":""}><span>${esc(m)}</span></label>`).join("")}</div></div>`).join("");
-  const T=V.trip; document.querySelectorAll("[data-t]").forEach(e=>pon(e,T[e.dataset.t]));
-  const u=N(T.u5)+N(T.u8), ing=5*N(T.u5)+8*N(T.u8), gan=ing-u*N(T.costo)-N(T.pauta);
-  const f2 = v => (v<0?"−":"")+"$"+Math.abs(v).toFixed(2);
-  $("tripKv").innerHTML = `<span>Vendidos</span><span class="num">${u} de 20</span><span>Ingresos</span><span class="num">${f2(ing)}</span><span>Anuncios por venta</span><span class="num">${u?f2(N(T.pauta)/u):"—"}</span><span class="tot">Ganancia</span><span class="num tot">${N(T.costo)>0?f2(gan):"pon el costo"}</span>`;
-  const sm=V.semanas[lunes()]||{}; document.querySelectorAll("[data-s]").forEach(e=>e.checked=!!sm[e.dataset.s]);
 }
 /* ordenar lo de finanzas dentro de la pestaña Dinero */
 $("metas").after($("todo").closest(".card"));
@@ -914,7 +1047,7 @@ document.addEventListener("input", e=>{
   const el=e.target, ds=el.dataset;
   if(ds.h) guardaDia(ds.h, el.checked);
   else if(ds.v) S.vida[ds.v]=N(el.value);
-  else if(ds.t) S.vida.trip[ds.t]=N(el.value);
+  else if(ds.t){ S.vida.trip[ds.t]=N(el.value); actualizaTrip(); renderPanel(); queueSave(); return; }
   else if(ds.m) S.vida.metas[ds.m]=el.checked;
   else if(ds.s){ const k=lunes(); S.vida.semanas[k]=Object.assign({}, S.vida.semanas[k], {[ds.s]:el.checked}); }
   else return;
