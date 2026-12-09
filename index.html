@@ -1,0 +1,914 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Control Fabricio Noboa</title>
+<meta name="claude:search" content="Planificador personal en cuatro pestañas: registro diario de hábitos, dinero y deudas, metas por trimestre y proyectos. Se marcan casillas y se editan cifras. Fondo blanco con botones azules.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: libro de cuentas — resumen arriba, escenario de despido como pieza central, luego los libros editables (ingresos, deudas, fijos, depa) y las reglas. */
+:root{
+  --bg:#FFFFFF; --surface:#FFFFFF; --ink:#202124; --muted:#5F6368; --line:#DADCE0;
+  --accent:#1A73E8; --accent-soft:#E8F0FE; --warn:#B06000; --warn-soft:#FEF7E0; --bad:#D93025; --bad-soft:#FCE8E6;
+  --display:"Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body:"Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 64px;display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(28px,5vw,42px);font-weight:800}
+h2{font-size:22px;font-weight:700}
+h3{font-size:15px;font-weight:700}
+p{margin:0}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lead{color:var(--muted);max-width:62ch}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.status{font-family:var(--mono);font-size:12px;padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.status.err{background:var(--warn-soft);color:var(--warn)}
+section{display:flex;flex-direction:column;gap:14px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tile{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.tile .v{font-family:var(--mono);font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12.5px;color:var(--muted)}
+.tile.good .v{color:var(--accent)} .tile.warn .v{color:var(--warn)} .tile.bad .v{color:var(--bad)}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* verdict */
+.verdict{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border-radius:10px;background:var(--accent-soft)}
+.verdict.warn{background:var(--warn-soft)} .verdict.bad{background:var(--bad-soft)}
+.verdict .big{font-family:var(--display);font-weight:800;font-size:40px;line-height:1;color:var(--accent);min-width:70px}
+.verdict.warn .big{color:var(--warn)} .verdict.bad .big{color:var(--bad)}
+.verdict p{max-width:70ch}
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label,.lbl{font-size:12px;color:var(--muted)}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;width:100%}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+button.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:4px 8px}
+button.ghost:hover{color:var(--bad)}
+/* tables */
+.tbl-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;font-weight:500;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+td.r,th.r{text-align:right}
+tfoot td{font-weight:600;border-top:2px solid var(--line)}
+td input[type=text]{width:100%;min-width:140px;background:transparent;border-color:transparent}
+td input[type=text]:hover,td input[type=text]:focus{border-color:var(--line);background:var(--bg)}
+td input[type=number]{min-width:84px;max-width:120px;background:transparent;border-color:transparent}
+td input[type=number]:hover,td input[type=number]:focus{border-color:var(--line);background:var(--bg)}
+td input[type=month]{background:transparent;border-color:transparent}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill.work{background:var(--accent-soft);color:var(--accent)}
+.pill.off{background:var(--warn-soft);color:var(--warn)}
+.pill.neg{background:var(--bad-soft);color:var(--bad)}
+.pill.done{background:var(--line);color:var(--muted)}
+.bar{position:relative;height:10px;background:var(--bg);border-radius:3px;min-width:90px}
+.bar i{position:absolute;top:0;bottom:0;left:0;border-radius:3px;background:var(--accent)}
+.bar i.neg{background:var(--bad)}
+.note{font-size:13px;color:var(--muted);max-width:75ch}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:14px}
+.kv .num{text-align:right}
+.kv .tot{font-weight:600;border-top:1px solid var(--line);padding-top:6px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.rule{border-left:3px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:4px}
+.rule p{font-size:14px;color:var(--muted)}
+.todo{display:flex;flex-direction:column;gap:8px}
+.todo label{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.todo label.done span{color:var(--muted);text-decoration:line-through}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .25s ease}}
+.wrap{gap:24px}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tabs button{flex:1;border:none;background:transparent;padding:9px 4px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--surface)}
+.panel{display:flex;flex-direction:column;gap:24px}
+.cargando .panel{pointer-events:none;opacity:.5}
+.tile.good .v{color:#188038}
+.habito:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+.cont button{color:var(--accent);border-radius:50%}
+.opc{display:flex;gap:8px}
+.opc button{flex:1;color:var(--accent);font-weight:600}
+.opc button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root{color-scheme:light!important}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;margin:0;padding:0;border:2px solid #9AA0A6;border-radius:5px;background:#fff;display:inline-grid;place-content:center;cursor:pointer}
+input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+input[type=checkbox]:checked::after{content:"✓";color:#fff;font:700 15px/1 system-ui}
+.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-radius:0;border-width:1px 0 0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{font-size:13px;padding:11px 2px}
+.wrap{padding-bottom:96px}
+input,select{font-size:16px}
+.ej{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ej>span{flex:1;min-width:0}
+.ej small{display:block;color:var(--muted)}
+.ej input{width:68px;flex:none}
+.ej button{width:40px;height:40px;flex:none;font-size:20px;color:var(--accent)}
+.habito{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;cursor:pointer}
+.habito input{width:22px;height:22px;flex:none}
+.habito span{display:flex;flex-direction:column}
+.habito small{color:var(--muted)}
+.cont{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cont div{display:flex;gap:10px;align-items:center}
+.cont button{width:40px;height:40px;font-size:20px}
+.semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font-size:12px}
+.semana b{display:block;font-family:var(--mono);font-size:15px}
+details.mas>summary{cursor:pointer;font-weight:600;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.mas>div{display:flex;flex-direction:column;gap:36px;padding-top:24px}
+.tiles.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:620px){.tiles.tres{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+      <span class="eyebrow">Casa en orden · USD · Quito</span>
+      <h1>Control Fabricio Noboa</h1>
+      <p class="lead">Tu día, tu dinero y tus metas. Una cosa a la vez.</p>
+    </div>
+    <span class="status" id="saveStatus">Valores iniciales</span>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="hoy">Hoy</button><button role="tab" data-tab="ejercicio">Ejercicio</button><button role="tab" data-tab="dinero">Dinero</button><button role="tab" data-tab="metas">Metas</button><button role="tab" data-tab="proyectos">Proyectos</button>
+  </nav>
+
+  <div class="panel" id="p-hoy">
+    <div class="sec-head"><h2 id="hoyFecha">Hoy</h2><span class="eyebrow" id="hoyPts"></span></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label class="habito"><input type="checkbox" data-h="dios"><span><strong>1. Orar</strong><small>Meditar 12 min, devocional En Contacto y orar</small></span></label>
+      <label class="habito"><input type="checkbox" data-h="duo"><span><strong>2. Duolingo · 30 min</strong><small>Justo después de orar</small></span></label>
+      <label class="habito"><input type="checkbox" data-h="cuerpo"><span><strong>3. Cuerpo</strong><small>Calistenia o box. Anota en Ejercicio</small></span></label>
+      <label class="habito"><input type="checkbox" data-h="enfoque"><span><strong>4. Trabajo</strong><small>Acuerdo previo y prospección</small></span></label>
+      <label class="habito"><input type="checkbox" data-h="proyecto"><span><strong>5. Proyecto de hoy</strong><small id="proyHoy"></small></span></label>
+      <label class="habito"><input type="checkbox" data-h="ingles"><span><strong>6. Inglés de noche · 1 hora</strong><small><a href="https://claude.ai/artifact/FqQNiwyhC5FHC8YYVFJj41" target="_blank" rel="noopener">Abrir Verb Quest</a> o curso en YouTube, hasta que vuelva el curso</small></span></label>
+      <label class="habito"><input type="checkbox" data-h="vinculo"><span><strong>7. Vínculos o arte</strong><small>Sofi, mamá, hermanos o un rato creando</small></span></label>
+    </div>
+    <div class="card">
+      <div class="cont"><span>Cigarrillos hoy</span><div><button data-c1="cig" data-d="-1" aria-label="Restar cigarrillo">−</button><b class="num" id="n-cig">0</b><button data-c1="cig" data-d="1" aria-label="Sumar cigarrillo">+</button></div></div>
+      <div class="cont"><span>Tragos hoy</span><div><button data-c1="tra" data-d="-1" aria-label="Restar trago">−</button><b class="num" id="n-tra">0</b><button data-c1="tra" data-d="1" aria-label="Sumar trago">+</button></div></div>
+      <p class="note">Anotar no es castigo, es ver la realidad. Si tomas a diario o mucho, habla con un médico antes de cortar de golpe.</p>
+      <button class="primary" id="ganas">Tengo ganas: ayúdame</button>
+      <div id="surf" hidden style="display:flex;flex-direction:column;gap:8px">
+        <p><strong>Por Sofi. Por mi salud. Por mi libertad.</strong></p>
+        <p class="num" id="reloj" style="font-size:30px">3:00</p>
+        <p id="respira">Respira conmigo</p>
+        <p class="note">Después: un vaso de agua, 15 flexiones o salir a caminar. El antojo sube y baja.</p>
+      </div>
+    </div>
+    <div class="card"><h3>Últimos 7 días</h3><div class="semana" id="sem"></div><p class="note">Arriba los puntos, abajo cigarrillos / tragos.</p></div>
+    <details class="mas"><summary>Cambiar mis proyectos de la semana</summary><div style="gap:10px"><div class="field"><label>Lunes a miércoles</label><input type="text" data-p="a"></div><div class="field"><label>Jueves y viernes</label><input type="text" data-p="b"></div><div class="field"><label>Sábado y domingo</label><input type="text" data-p="c"></div></div></details>
+  </div>
+
+  <div class="panel" id="p-ejercicio" hidden>
+    <div class="card"><h3 id="ejTot">Esta semana</h3><p class="note">Escribe las repeticiones y toca +. Si dejas la casilla vacía, + suma 1. Con − restas.</p><div id="ejLista"></div></div>
+    <div class="card"><h3>Agregar ejercicio</h3><div class="form-grid"><div class="field"><label for="ejNom">Nombre</label><input type="text" id="ejNom"></div><div class="field"><label for="ejGru">Grupo</label><select id="ejGru"><option>Flexiones</option><option>Piernas</option><option>Otros</option></select></div></div><button class="primary" data-ejadd="1">Agregar</button></div>
+  </div>
+
+  <div class="panel" id="p-dinero" hidden>
+    <div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="tile"><span class="eyebrow">Tengo hoy</span><input type="number" inputmode="decimal" data-v="efectivo" aria-label="Dinero que tengo hoy"><span class="s">en cuentas y efectivo</span></div>
+      <div class="tile"><span class="eyebrow">Sueldo neto</span><span class="v" id="sSueldo"></span><span class="s">$1.900 menos IESS</span></div>
+      <div class="tile"><span class="eyebrow">Deuda restante</span><span class="v" id="sDeuda"></span><span class="s">sin la entrada del depa</span></div>
+      <div class="tile"><span class="eyebrow">Fondo Fideval</span><input type="number" data-v="fondo" aria-label="Fondo Fideval acumulado"><span class="s">lo que llevas acumulado</span></div>
+    </div>
+    <div class="card"><h3 id="mesTit">Este mes</h3><div class="kv" id="mesKv"></div></div>
+    <div class="card"><h3>Lo que me queda cada mes</h3><div class="kv" id="prox"></div><p class="note">Sueldo, décimos y extras, menos todo lo que sale.</p></div>
+    <div class="card"><h3>Mis deudas</h3><div id="lista"></div><button data-ladd="1">Agregar deuda</button><p class="note">Toca una deuda para cambiarla.</p></div>
+    <div class="card"><h3>Bola de nieve</h3><p class="note">Primero la deuda más pequeña. Pagas las cuotas normales y, cuando juntas lo suficiente, la cancelas completa. Lo que liberas ayuda con la siguiente.</p><div class="field"><label>Colchón que no se toca ($)</label><input type="number" inputmode="decimal" data-v="reserva"></div><div id="nieve"></div><p class="note">Valores aproximados. Antes de pagar, pide el valor de precancelación.</p></div>
+    <div id="dineroBase" style="display:flex;flex-direction:column;gap:36px"></div>
+    <details class="mas"><summary>Más detalle: escenarios, depa, ingresos y reglas</summary><div id="dineroMas"></div></details>
+  </div>
+
+  <div class="panel" id="p-metas" hidden>
+    <div class="grid2" id="metas"></div>
+  </div>
+
+  <div class="panel" id="p-proyectos" hidden>
+    <div class="card"><h3>Trip Pad · prueba de 15 días</h3>
+      <div class="form-grid">
+        <div class="field"><label for="tCosto">Costo por pad con empaque</label><input type="number" id="tCosto" data-t="costo" step="0.1"></div>
+        <div class="field"><label for="tPauta">Gastado en anuncios</label><input type="number" id="tPauta" data-t="pauta"></div>
+        <div class="field"><label for="tU5">Vendidos a $5</label><input type="number" id="tU5" data-t="u5"></div>
+        <div class="field"><label for="tU8">Vendidos a $8</label><input type="number" id="tU8" data-t="u8"></div>
+      </div>
+      <div class="kv" id="tripKv"></div>
+      <p class="note">$5 para las primeras 20 unidades, $8 después. Anuncios de $1 a $2 al día. Meta: 20 vendidos.</p>
+    </div>
+    <div class="card"><h3>LinkedIn esta semana</h3><div class="todo">
+      <label><input type="checkbox" data-s="mar"><span>Martes: un aprendizaje de ventas (Sandler), sin nombrar clientes</span></label>
+      <label><input type="checkbox" data-s="jue"><span>Jueves: un caso práctico de IA o Workspace</span></label>
+      <label><input type="checkbox" data-s="sab"><span>Sábado: hábitos, creatividad o un libro</span></label>
+    </div></div>
+    <div class="card"><h3>Creativo</h3><p>Viernes: DJ o beats. Sábado: una cápsula de video con IA o una letra. Primero: teaser de 30 segundos de La Noche Púrpura para Mitto.</p></div>
+    <div class="card"><h3>En espera</h3><p class="note">Acta Pro: antes de venderlo, confirmar licencia o permiso del autor original. IA para empresas: revisar primero tu contrato con Xertica.</p></div>
+  </div>
+
+  <!-- POSTURA -->
+  <section>
+    <div class="sec-head"><h2>Mi postura</h2><span class="eyebrow">Veredicto · noviembre 2026</span></div>
+    <div class="verdict"><div class="big">✓</div><p><strong>La casa está en orden y puedo jugar ligero.</strong> Si me despiden, tengo <span id="pMeses" class="num">—</span> cubiertos con Sofi pagada. Si un día me voy, sin deudas me alcanza con <span id="pMagico" class="num">—</span> netos al mes. Con mi perfil, ese piso está muy por debajo de lo que puedo ganar.</p></div>
+    <div class="rules">
+      <div class="rule"><h3>Me quedo en Xertica</h3><p>Es mi mejor seguro. Cada mes que sigo, las deudas bajan y el colchón sube.</p></div>
+      <div class="rule"><h3>Me quedo con el depa</h3><p>Salirme me cuesta toda la entrada más $200. En julio 2027 firmo si tengo trabajo y colchón; si no, pido prórroga o cedo el contrato.</p></div>
+      <div class="rule"><h3>Colchón primero, abonos después</h3><p>Fondo Líquido hasta 6 meses de gastos más un fondo depa de ~$1.500. Después, ahorro en un fondo y abono al BIESS reduciendo plazo, por ejemplo con el décimo.</p></div>
+      <div class="rule"><h3>Invierto en mí</h3><p>Inglés todos los días, pagado hasta marzo 2027. Sandler lo compré para mejorar en ventas: es inversión en mi ingreso, no consumo. Lo aplico en cada reunión; sus 6 cuotas terminan en abril.</p></div>
+    </div>
+  </section>
+
+  <!-- RUTA -->
+  <section>
+    <div class="sec-head"><h2>Hoja de ruta</h2><span class="eyebrow">Dic 2026 → 2030 · si sigo en Xertica</span></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Fase</th><th>Cuándo</th><th>Qué termina</th><th class="r">Colchón al final</th><th>Mi foco</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1 · Aguantar</strong></td><td class="num">dic 26 – abr 27</td><td>Pical (dic), parrillada (ene), lentes y temporales (feb), inglés y Bershka (mar), Sandler y tío (abr)</td><td class="r num">~$890</td><td>Guardar el excedente de diciembre. Cero cuotas nuevas. Ocio mínimo en enero.</td></tr>
+        <tr><td><strong>2 · Colchón</strong></td><td class="num">may 27 – jul 27</td><td>Avance Pacífico y entrada del depa (jul)</td><td class="r num">~$2.900</td><td>Fondo Líquido. Decidir el depa en julio.</td></tr>
+        <tr><td><strong>3 · Depa</strong></td><td class="num">ago 27 – dic 27</td><td>Deuda avance (sep), dental Sofi (nov)</td><td class="r num">~$7.500</td><td>Rentarlo apenas lo entreguen. Fondo depa de ~$1.400.</td></tr>
+        <tr><td><strong>4 · Libre de consumo</strong></td><td class="num">2028</td><td>Pycca (~mediados de 2028)</td><td class="r num">~$20.000</td><td>Solo quedan hipoteca y quirografarios. Primer abono al BIESS con el décimo.</td></tr>
+        <tr><td><strong>5 · Patrimonio</strong></td><td class="num">2029 – 2030</td><td>Quirografarios (~sep 2029)</td><td class="r num">$50.000 (~jul 2030)</td><td>Fondo a plazo + abonos al capital.</td></tr>
+      </tbody></table></div>
+    <p class="note">Colchón según lo que te sobra en tu hoja, menos el tratamiento de Sofi. Desde agosto 2027 tu hoja ya cuenta la hipoteca; la renta del depa acelera todo lo de la fase 3 en adelante.</p>
+  </section>
+
+  <!-- RESUMEN -->
+  <section>
+    <div class="sec-head"><h2>Este mes</h2><span class="eyebrow" id="mesActual"></span></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <!-- ESCENARIO -->
+  <section>
+    <div class="sec-head"><h2>¿Y si me despiden?</h2><span class="eyebrow">Escenario editable</span></div>
+    <div class="controls">
+      <div class="field"><label for="escDespido">Mes del despido</label><select id="escDespido"></select></div>
+      <label class="check"><input type="checkbox" id="escLiquidar"> Pagar todas las deudas con la liquidación</label>
+      <label class="check"><input type="checkbox" id="escDepa"> Mantener el departamento</label>
+      <label class="check"><input type="checkbox" id="escIess"> Pagar IESS voluntario</label>
+      <div class="field" style="width:120px"><label for="ahorro">Ahorro actual</label><input type="number" id="ahorro" step="10"></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="grid2">
+      <div class="card"><h3>Lo que recibirías</h3><div class="kv" id="liqKv"></div><p class="note">Liquidación estimada para despido intempestivo (Art. 188 y desahucio). Confírmala con un abogado laboral si llega el momento. No firmes renuncia ni mutuo acuerdo: pierdes el seguro y el IESS.</p></div>
+      <div class="card"><h3>Tu punto de equilibrio</h3><div class="kv" id="eqKv"></div><p class="note">El gasto “modo ligero” suma solo los costos fijos marcados como esenciales. Un gasto con fecha en “Hasta” deja de contarse después de ese mes.</p></div>
+    </div>
+    <div class="tbl-wrap"><table id="simTbl"><thead><tr><th>Mes</th><th>Situación</th><th class="r">Entra</th><th class="r">Sale</th><th class="r">Colchón</th><th style="width:28%"></th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Supone que lo que te sobra cada mes trabajando se ahorra. Seguro Pichincha: el primer mes sin trabajo no paga, luego paga 3 meses. Desempleo IESS: empieza desde el día 61 (tercer mes) por 5 meses, opción fija.</p>
+  </section>
+
+  <!-- INGRESOS -->
+  <section>
+    <div class="sec-head"><h2>Lo que gano y lo que devengo</h2></div>
+    <div class="card">
+      <div class="form-grid">
+        <div class="field"><label for="neto">Sueldo neto mensual</label><input type="number" id="neto" data-k="ing.neto" step="1"></div>
+        <div class="field"><label for="bruto">Sueldo bruto (rol)</label><input type="number" id="bruto" data-k="xer.bruto" step="1"></div>
+        <div class="field"><label for="ingreso">Ingreso a Xertica</label><input type="month" id="ingreso" data-k="xer.ingreso"></div>
+        <div class="field"><label for="vac">Días de vacaciones pendientes</label><input type="number" id="vac" data-k="xer.vac" step="1"></div>
+        <div class="field"><label for="seg">Seguro Pichincha / mes</label><input type="number" id="seg" data-k="seg.monto" step="50"></div>
+        <div class="field"><label for="iessM">Desempleo IESS / mes</label><input type="number" id="iessM" data-k="iess.monto" step="1"></div>
+        <div class="field"><label for="iessV">IESS voluntario / mes</label><input type="number" id="iessV" data-k="esc.iessVolMonto" step="1"></div>
+      </div>
+    </div>
+    <div class="tbl-wrap"><table id="extTbl"><thead><tr><th>Ingreso extra</th><th>Mes del año</th><th>Solo en el año</th><th class="r">Monto</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div><button id="addExt">Agregar ingreso extra</button></div>
+  </section>
+
+  <!-- REAL -->
+  <section>
+    <div class="sec-head"><h2>Lo que de verdad me sobra</h2><span class="eyebrow">Según mi hoja de control</span></div>
+    <div class="card"><p class="note">Estos montos mandan sobre el cálculo de la página porque incluyen los gastos fuga que no alcanzas a anotar. Deja un mes vacío para que la página lo calcule sola. Las deudas marcadas “Aún no está en mi hoja” se restan aparte.</p><div class="form-grid" id="realGrid"></div></div>
+  </section>
+
+  <!-- DEUDAS -->
+  <section>
+    <div class="sec-head"><h2>Lo que debo</h2><span class="eyebrow" id="deudaTot"></span></div>
+    <div class="tbl-wrap"><table id="deuTbl"><thead><tr><th>Deuda</th><th class="r">Cuota</th><th class="r">Cuotas que faltan</th><th>Desde</th><th class="r">Saldo precancelación</th><th class="r">Saldo estimado</th><th>Termina</th><th>Pagar al salir</th><th>Nota</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="addDeu">Agregar deuda</button></div>
+    <p class="note">Si conoces el valor real de precancelación, ponlo: se usa en lugar de cuota × cuotas. “Pagar al salir” decide qué deudas se cancelan con la liquidación en el escenario de despido; las demás siguen con su cuota mensual.</p>
+  </section>
+
+  <!-- FIJOS -->
+  <section>
+    <div class="sec-head"><h2>Costos fijos</h2><span class="eyebrow" id="fijoTot"></span></div>
+    <div class="tbl-wrap"><table id="fijTbl"><thead><tr><th>Concepto</th><th class="r">Monto</th><th>Esencial (modo ligero)</th><th>Hasta</th><th></th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+    <div><button id="addFij">Agregar costo fijo</button></div>
+  </section>
+
+  <!-- DEPA -->
+  <section>
+    <div class="sec-head"><h2>Departamento Terraclub</h2><span class="eyebrow">82 m² · Carapungo · 3er piso</span></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="form-grid">
+          <div class="field"><label for="dEnt">Cuota de la entrada</label><input type="number" id="dEnt" data-k="depa.entrada" step="1"></div>
+          <div class="field"><label for="dEntN">Cuotas que faltan</label><input type="number" id="dEntN" data-k="depa.cuotas" step="1"></div>
+          <div class="field"><label for="dHip">Hipoteca BIESS 5,99%</label><input type="number" id="dHip" data-k="depa.hipoteca" step="1"></div>
+          <div class="field"><label for="dHipD">Hipoteca desde</label><input type="month" id="dHipD" data-k="depa.hipDesde"></div>
+          <div class="field"><label for="dAli">Alícuota</label><input type="number" id="dAli" data-k="depa.alicuota" step="1"></div>
+          <div class="field"><label for="dRen">Renta esperada</label><input type="number" id="dRen" data-k="depa.renta" step="10"></div>
+        </div>
+      </div>
+      <div class="card"><h3>Lo que te cuesta rentado</h3><div class="kv" id="depaKv"></div><p class="note">Julio 2027 es un punto de decisión. Firmas el BIESS solo si sigues con trabajo y tienes 6 meses de colchón. Si te despiden antes, el BIESS no te aprueba la hipoteca sin empleo.</p></div>
+    </div>
+  </section>
+
+  <!-- LIBRE -->
+  <section>
+    <div class="sec-head"><h2>Si un día me voy, sin deudas</h2><span class="eyebrow">Mi número mágico</span></div>
+    <div class="grid2">
+      <div class="card">
+        <div class="form-grid">
+          <div class="field"><label for="lSofi">Sofi · pensión</label><input type="number" id="lSofi" data-k="libre.sofi" step="1"></div>
+          <div class="field"><label for="lMama">Mamá</label><input type="number" id="lMama" data-k="libre.mama" step="1"></div>
+          <div class="field"><label for="lOcio">Ocio</label><input type="number" id="lOcio" data-k="libre.ocio" step="1"></div>
+          <div class="field"><label for="lOtros">Otros gastos</label><input type="number" id="lOtros" data-k="libre.otros" step="1"></div>
+          <div class="field"><label for="lAhorro">Quiero ahorrar al mes</label><input type="number" id="lAhorro" data-k="libre.ahorro" step="10"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="lRent" data-k="libre.rentado"> El depa está rentado</label>
+        <p class="note">La diferencia del depa sale de la sección Departamento: hipoteca + alícuota − renta (o sin renta si no está rentado). Comida no incluida.</p>
+      </div>
+      <div class="card"><h3>Lo que necesito ganar</h3><div class="kv" id="libreKv"></div></div>
+    </div>
+  </section>
+
+  <!-- REGLAS -->
+  <section>
+    <div class="sec-head"><h2>Reglas de la casa</h2></div>
+    <div class="rules">
+      <div class="rule"><h3>Sofi primero</h3><p>Pensión, escuela y recorrido se pagan antes que cualquier otra cosa. Ese dinero no se toca.</p></div>
+      <div class="rule"><h3>Colchón antes que precancelar</h3><p>El primer mes sin trabajo nadie te paga. El efectivo te protege más que una deuda cerrada antes de tiempo.</p></div>
+      <div class="rule"><h3>Cero deudas nuevas</h3><p>Hasta julio 2027 no entra ninguna cuota nueva. Las que hay se terminan solas.</p></div>
+      <div class="rule"><h3>Julio es decisión, no compromiso</h3><p>Trabajo más 6 meses de colchón: firmas. Si falta una de las dos, cedes o vendes la entrada.</p></div>
+      <div class="rule"><h3>Nunca firmes una renuncia</h3><p>Si te sacan, es despido. La renuncia te quita la indemnización, el seguro y el IESS.</p></div>
+      <div class="rule"><h3>Inglés todos los días</h3><p>Es la palanca que más sube tu sueldo. Ya está pagado, úsalo mientras tienes trabajo.</p></div>
+    </div>
+    <div class="card"><h3>Pendientes</h3><div class="todo" id="todo"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="newTodo" placeholder="Nuevo pendiente" style="flex:1;min-width:180px"><button id="addTodo">Agregar</button></div>
+    </div>
+  </section>
+
+  <footer style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:14px">
+    <p class="note">Datos actualizados desde tu hoja “PROYECCION 2026 2027” de Google Sheets (19 de noviembre 2026) y tu póliza Seguros del Pichincha Plan 2.</p>
+    <div class="confirm" id="resetBox"><button id="resetBtn">Volver a los valores iniciales</button></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+const DEFAULTS = {
+  v:1, inicio:"2026-10",
+  ing:{neto:1729, ahorro:0, extras:[
+    {n:"Décimo tercero", mes:12, monto:917},
+    {n:"Décimo cuarto", mes:8, monto:471}
+  ]},
+  xer:{ingreso:"2024-08", bruto:1900, vac:0},
+  seg:{monto:1000, cuotas:3},
+  iess:{monto:337.40, cuotas:5},
+  deudas:[
+    {n:"Tío Tomás (pago único con el décimo)", cuota:1400, cuotas:1, desde:"2026-12", saldo:0, nota:"Con el décimo de diciembre"},
+    {n:"Inglés Premium (Anita)", cuota:205, cuotas:4, desde:"2026-10", saldo:0, nota:"Hasta B2"},
+    {n:"Ropa", cuota:81, cuotas:4, desde:"2026-10", saldo:0, nota:""},
+    {n:"Deudas temporales", cuota:59.62, cuotas:5, desde:"2026-10", saldo:0, nota:""},
+    {n:"Avance Pacífico (casa)", cuota:87, cuotas:10, desde:"2026-10", saldo:0, nota:""},
+    {n:"Deuda avance", cuota:27.19, cuotas:12, desde:"2026-10", saldo:0, nota:""},
+    {n:"Pycca", cuota:146.56, cuotas:20, desde:"2026-10", saldo:0, nota:"Confirmar saldo y cuotas"},
+    {n:"Quirografarios BIESS (4)", cuota:62.16, cuotas:36, desde:"2026-10", saldo:2120, alSalir:false, nota:"Garantizados con cesantía y fondos de reserva. Confirmar cuotas"}
+  ],
+  fijos:[
+    {n:"Sofi · pensión", monto:140, ligero:true},
+    {n:"Sofi · escuela", monto:104, ligero:true, hasta:"2027-06"},
+    {n:"Sofi · recorrido", monto:100, ligero:true},
+    {n:"Mamá", monto:170, ligero:true},
+    {n:"Internet", monto:30, ligero:true},
+    {n:"Plan Claro", monto:16.10, ligero:true},
+    {n:"Pasajes", monto:52, ligero:true},
+    {n:"Pastillas hígado", monto:30, ligero:true},
+    {n:"Seguro Pichincha", monto:15.99, ligero:false},
+    {n:"Ocio", monto:50, ligero:true},
+    {n:"Gym box", monto:40, ligero:false},
+    {n:"ChatGPT", monto:21, ligero:false},
+    {n:"Spotify Duo", monto:9.20, ligero:false},
+    {n:"Google", monto:2.24, ligero:false}
+  ],
+  depa:{entrada:173.33, cuotas:10, hipoteca:466.78, hipDesde:"2027-08", alicuota:60, renta:350},
+  libre:{sofi:140, mama:150, ocio:50, otros:100, ahorro:150, rentado:true},
+  real:{},
+  esc:{despido:"2027-03", liquidar:true, mantenerDepa:false, iessVol:true, iessVolMonto:85},
+  todo:[
+    {t:"Abrir cuenta separada para el colchón y llegar a $2.000–3.000", done:false},
+    {t:"Confirmar saldo y cuotas de Pycca", done:false},
+    {t:"Anotar cuota y saldo de los quirografarios BIESS", done:false},
+    {t:"Revisar si los fondos de reserva se acumulan en el IESS", done:false},
+    {t:"Guardar los últimos 3 roles de pago y la póliza Pichincha", done:false},
+    {t:"Actualizar LinkedIn con logros en números (pipeline 4M, NRR)", done:false},
+    {t:"Confirmar tasa y requisitos del BIESS antes de julio 2027", done:false},
+    {t:"Inglés: práctica diaria, meta conversación fluida a mediados de 2027", done:false}
+  ]
+};
+DEFAULTS.vida = {dias:{}, semanas:{}, metas:{}, fondo:0, ingBiess:1478, trip:{costo:0,pauta:0,u5:0,u8:0}};
+DEFAULTS.real = {};
+Object.assign(DEFAULTS.vida, {efectivo:0, reserva:100, proy:{a:"Mitto y Trip Pad", b:"Mi app de inglés", c:"Terminar lo pendiente o un curso"}, ej:[
+  ...["Flexiones normales","Flexiones de puño","Flexiones de hombros","Flexiones diamante","Flexiones rusas","Flexiones espartanas"].map(n=>({n,g:"Flexiones"})),
+  ...["Sentadillas de 90 grados","Sentadillas profundas","Zancadas de lado a lado","Salto explosivo"].map(n=>({n,g:"Piernas"}))]});
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = clone(DEFAULTS);
+let db = null, readOnly = false, saveTimer = null, lastUpdated = "";
+const LS = "plan-ligero-v1";
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const $ = id => document.getElementById(id);
+const money = v => (v<0?"−":"") + "$" + Math.abs(Math.round(v)).toLocaleString("es-EC");
+const ym2i = s => { const [y,m]=s.split("-").map(Number); return y*12+(m-1); };
+const i2ym = i => Math.floor(i/12)+"-"+String(i%12+1).padStart(2,"0");
+const label = i => MESES[i%12]+" "+String(Math.floor(i/12)).slice(2);
+const N = v => { const x = parseFloat(v); return isFinite(x)?x:0; };
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const HORIZON = 24;
+
+function getK(path){ return path.split(".").reduce((o,k)=>o?.[k], S); }
+function setK(path,val){ const ks=path.split("."); let o=S; ks.slice(0,-1).forEach(k=>o=o[k]); o[ks.at(-1)]=val; }
+
+/* ---------- cálculos ---------- */
+function deudaPaga(d, i){ const s=ym2i(d.desde||S.inicio); const n=Math.max(0,Math.round(N(d.cuotas))); return i>=s && i<s+n ? N(d.cuota) : 0; }
+function deudaRestante(d, i){ // saldo pendiente después de pagar el mes i
+  const s=ym2i(d.desde||S.inicio), n=Math.max(0,Math.round(N(d.cuotas)));
+  const pagadas = Math.max(0, Math.min(n, i - s + 1));
+  const rest = (n - pagadas) * N(d.cuota);
+  if (N(d.saldo)>0){ const full=n*N(d.cuota)||1; return Math.min(N(d.saldo), N(d.saldo)*rest/full); }
+  return rest;
+}
+function deudaFin(d){ const s=ym2i(d.desde||S.inicio), n=Math.round(N(d.cuotas)); return n>0? s+n-1 : null; }
+function saldoHoy(d){ return N(d.cuotas)>0 ? deudaRestante(d, mesHoy()-1) : N(d.saldo); }
+function fijosTotal(onlyL,i){ return S.fijos.reduce((a,f)=>a+(((!onlyL||f.ligero)&&(i==null||!f.hasta||i<=ym2i(f.hasta)))?N(f.monto):0),0); }
+function extrasMes(i){ const m=i%12+1, y=Math.floor(i/12); return S.ing.extras.reduce((a,e)=>a+((N(e.mes)===m && (!N(e.anio) || N(e.anio)===y))?N(e.monto):0),0); }
+function depaEntrada(i){ const s=ym2i(S.inicio), n=Math.round(N(S.depa.cuotas)); return i>=s&&i<s+n?N(S.depa.entrada):0; }
+function depaNeto(){ return N(S.depa.hipoteca)+N(S.depa.alicuota)-N(S.depa.renta); }
+
+function liquidacion(d){ // d = índice del mes de salida (fin de mes)
+  const b=N(S.xer.bruto);
+  const meses = d - ym2i(S.xer.ingreso||"2024-08") + 1;
+  const anios = Math.max(0, meses/12);
+  const mInd = anios<=3 ? 3 : Math.min(25, Math.ceil(anios));
+  const ind = b*mInd;
+  const desah = 0.25*b*anios;
+  const m = d%12+1;
+  const m13 = m===12 ? 1 : m+1;           // período dic–nov
+  const m14 = ((m-8+12)%12)+1;            // período ago–jul (Sierra)
+  const d13 = b*m13/12, d14 = 482*m14/12;
+  const vac = b/30*N(S.xer.vac);
+  return {anios, mInd, ind, desah, d13, d14, vac, total: ind+desah+d13+d14+vac};
+}
+
+function simular(){
+  const i0=ym2i(S.inicio);
+  const d = S.esc.despido ? ym2i(S.esc.despido) : null;
+  const hip = ym2i(S.depa.hipDesde||"2027-08");
+  const vol = S.esc.iessVol?N(S.esc.iessVolMonto):0;
+  const ligero = fijosTotal(true, d===null?i0:d+1) + vol;
+  let saldo = N(S.ing.ahorro), rows=[], firstNeg=null, workNeg=null, liq=null, pagoDeudas=0;
+  for(let k=0;k<HORIZON;k++){
+    const i=i0+k; let entra=0, sale=0, sit, notas=[];
+    const trabaja = d===null || i<=d;
+    if(trabaja){
+      entra = N(S.ing.neto) + extrasMes(i);
+      sale = fijosTotal(false,i) + S.deudas.reduce((a,x)=>a+deudaPaga(x,i),0) + depaEntrada(i) + (i>=hip?depaNeto():0);
+      sit = "work";
+      { const rk=i2ym(i); if(S.real && S.real[rk]!==undefined && S.real[rk]!==""){ sale = entra - N(S.real[rk]) + S.deudas.reduce((a,x)=>a+(x.extraHoja?deudaPaga(x,i):0),0); notas.push("según tu hoja"); } }
+      if(d!==null && i===d){
+        liq = liquidacion(d); entra += liq.total; notas.push("liquidación");
+        if(S.esc.liquidar){ pagoDeudas = S.deudas.reduce((a,x)=>a+(x.alSalir===false?0:deudaRestante(x,i)),0); sale += pagoDeudas; if(pagoDeudas>0) notas.push("pagas deudas"); }
+      }
+    } else {
+      const k2 = i-d; // 1 = primer mes sin trabajo
+      if(k2>=2 && k2<2+N(S.seg.cuotas)) { entra+=N(S.seg.monto); notas.push("seguro"); }
+      if(k2>=3 && k2<3+N(S.iess.cuotas)) { entra+=N(S.iess.monto); notas.push("IESS"); }
+      sale = fijosTotal(true,i) + vol;
+      sale += S.deudas.reduce((a,x)=>a+((!S.esc.liquidar||x.alSalir===false)?deudaPaga(x,i):0),0);
+      if(S.esc.mantenerDepa){ sale += depaEntrada(i); if(i>=hip && d>=hip) sale += depaNeto(); }
+      sit = "off";
+    }
+    saldo += entra - sale;
+    if(saldo<0 && firstNeg===null && !trabaja) firstNeg=i;
+    if(saldo<0 && trabaja && workNeg===null) workNeg=i;
+    rows.push({i,entra,sale,saldo,sit,notas});
+  }
+  return {rows, d, liq, ligero, firstNeg, workNeg, pagoDeudas};
+}
+
+/* ---------- render ---------- */
+function renderTiles(){
+  const i0=mesHoy();
+  const cuotas = S.deudas.reduce((a,x)=>a+deudaPaga(x,i0),0) + depaEntrada(i0);
+  const fijos = fijosTotal(false,i0);
+  const rk0 = i2ym(i0), hoja = S.real && S.real[rk0]!==undefined && S.real[rk0]!=="";
+  const sobra = hoja ? N(S.real[rk0]) - S.deudas.reduce((a,x)=>a+(x.extraHoja?deudaPaga(x,i0):0),0) : N(S.ing.neto) + extrasMes(i0) - fijos - cuotas;
+  const deuda = deudaViva();
+  const ligero = fijosTotal(true,i0) + (S.esc.iessVol?N(S.esc.iessVolMonto):0);
+  $("mesActual").textContent = label(i0);
+  const t = [
+    ["Sueldo neto", money(N(S.ing.neto)), "más extras en dic y ago",""],
+    ["Costos fijos", money(fijos), S.fijos.length+" conceptos",""],
+    ["Cuotas este mes", money(cuotas), "deudas + entrada depa",""],
+    ["Te sobra", money(sobra), hoja?"según tu hoja":(sobra>=0?"para el colchón":"te falta este mes"), sobra>=0?"good":"bad"],
+    ["Deuda total", money(deuda), "sin contar la entrada del depa",""],
+    ["Modo ligero", money(ligero)+"/mes", "lo mínimo para vivir sin sueldo",""],
+    ["Gastos de Sofi", money(S.fijos.filter(f=>/sofi/i.test(f.n)).reduce((a,f)=>a+N(f.monto),0))+"/mes", "pensión, escuela, recorrido",""],
+    ["Última deuda termina", (()=>{const f=S.deudas.map(deudaFin).filter(x=>x!==null); return f.length?label(Math.max(...f)):"—";})(), "si sigues pagando cuotas",""]
+  ];
+  $("tiles").innerHTML = t.map(([l,v,s,c])=>`<div class="tile ${c}"><span class="eyebrow">${l}</span><span class="v">${v}</span><span class="s">${s}</span></div>`).join("");
+}
+
+function renderSim(){
+  const r = simular();
+  const max = Math.max(1, ...r.rows.map(x=>Math.abs(x.saldo)));
+  const tb = $("simTbl").tBodies[0];
+  tb.innerHTML = r.rows.map(x=>{
+    const pill = x.saldo<0 ? `<span class="pill neg">sin colchón</span>` : x.sit==="work" ? `<span class="pill work">trabajando</span>` : `<span class="pill off">sin trabajo</span>`;
+    const w = Math.round(Math.abs(x.saldo)/max*100);
+    return `<tr><td class="num">${label(x.i)}</td><td>${pill} <span class="note">${x.notas.join(" · ")}</span></td><td class="r num">${money(x.entra)}</td><td class="r num">${money(x.sale)}</td><td class="r num">${money(x.saldo)}</td><td><div class="bar"><i class="${x.saldo<0?"neg":""}" style="width:${w}%"></i></div></td></tr>`;
+  }).join("");
+
+  const v = $("verdict");
+  if(r.d===null){
+    const end = r.rows.at(-1).saldo;
+    v.className="verdict"; v.innerHTML=`<div class="big">✓</div><p><strong>Sin despido, en ${label(r.rows.at(-1).i)} tendrías unos ${money(end)} ahorrados</strong> si guardas lo que sobra cada mes. Elige un mes de despido para ver hasta dónde llegas.</p>`;
+  } else {
+    const after = r.rows.filter(x=>x.i>r.d);
+    let meses, txt;
+    if(r.firstNeg===null){ meses = after.length; txt = `más de ${meses} meses`; }
+    else { meses = Math.max(0, r.firstNeg - r.d - 1); txt = `${meses} ${meses===1?"mes":"meses"}`; }
+    const cls = meses>=12 ? "" : meses>=7 ? "warn" : "bad";
+    v.className = "verdict "+cls;
+    const hasta = r.firstNeg===null ? `más allá de ${label(r.rows.at(-1).i)}` : `hasta ${label(r.firstNeg-1)}`;
+    const aviso = r.workNeg!==null ? ` <strong>Ojo:</strong> en ${label(r.workNeg)}, todavía trabajando, gastas más de lo que tienes ahorrado; revisa ese mes.` : "";
+    v.innerHTML = `<div class="big">${r.firstNeg===null?meses+"+":meses}</div><p><strong>Si te despiden a fin de ${label(r.d)}, cubres ${txt} sin sueldo</strong>, ${hasta}. ${meses>=12?"El año para estudiar inglés y buscar algo mejor está cubierto.":"Para llegar a 12 meses: más ahorro antes de esa fecha, menos gasto en modo ligero o soltar el depa."}${aviso}</p>`;
+  }
+
+  { const ref = r.d!==null ? r : null; const el=$("pMeses"); if(el){ if(ref){ const m = ref.firstNeg===null ? ref.rows.filter(x=>x.i>ref.d).length+"+" : Math.max(0,ref.firstNeg-ref.d-1); el.textContent = m+" meses (despido en "+label(ref.d)+")"; } else el.textContent="más de un año"; } }
+  const liq = r.d!==null ? r.liq : liquidacion(ym2i(S.esc.despido||"2027-03"));
+  const segT = N(S.seg.monto)*N(S.seg.cuotas), iessT = N(S.iess.monto)*N(S.iess.cuotas);
+  $("liqKv").innerHTML = `
+    <span>Indemnización (${liq.mInd} sueldos, ${liq.anios.toFixed(1)} años)</span><span class="num">${money(liq.ind)}</span>
+    <span>Desahucio (25% por año)</span><span class="num">${money(liq.desah)}</span>
+    <span>Décimo tercero proporcional</span><span class="num">${money(liq.d13)}</span>
+    <span>Décimo cuarto proporcional</span><span class="num">${money(liq.d14)}</span>
+    <span>Vacaciones pendientes</span><span class="num">${money(liq.vac)}</span>
+    <span>Seguro Pichincha (${N(S.seg.cuotas)} × ${money(N(S.seg.monto))})</span><span class="num">${money(segT)}</span>
+    <span>Desempleo IESS (${N(S.iess.cuotas)} × ${money(N(S.iess.monto))})</span><span class="num">${money(iessT)}</span>
+    <span class="tot">Total colchón por despido</span><span class="num tot">${money(liq.total+segT+iessT)}</span>
+    ${r.d!==null && S.esc.liquidar ? `<span>Menos deudas pagadas al salir</span><span class="num">${money(-r.pagoDeudas)}</span>`:""}`;
+
+  const ligero = r.ligero, extraD = depaNeto();
+  $("eqKv").innerHTML = `
+    <span>Gasto mensual en modo ligero</span><span class="num">${money(ligero)}</span>
+    ${fijosTotal(true,99999)+(S.esc.iessVol?N(S.esc.iessVolMonto):0)!==ligero?`<span>Cuando terminan los gastos con fecha</span><span class="num">${money(fijosTotal(true,99999)+(S.esc.iessVol?N(S.esc.iessVolMonto):0))}</span>`:""}
+    <span>Primeros 12 meses sin sueldo</span><span class="num">${money(r.rows.filter(x=>r.d!==null&&x.i>r.d).slice(0,12).reduce((a,x)=>a+x.sale,0)||ligero*12)}</span>
+    <span>Sueldo neto mínimo sin depa</span><span class="num">${money(ligero)}</span>
+    <span>Sueldo neto mínimo con depa rentado</span><span class="num">${money(ligero+Math.max(0,extraD))}</span>
+    <span class="tot">Hoy ganas</span><span class="num tot">${money(N(S.ing.neto))}</span>`;
+}
+
+function libreCalc(){
+  const L=S.libre, dif = N(S.depa.hipoteca)+N(S.depa.alicuota)-(L.rentado?N(S.depa.renta):0);
+  const vida = N(L.sofi)+N(L.mama)+N(L.ocio)+N(L.otros)+dif;
+  return {dif, vida, ligero: vida+N(L.ahorro)};
+}
+function renderLibre(){
+  const c=libreCalc(), L=S.libre;
+  $("libreKv").innerHTML = `
+    <span>Diferencia del depa ${L.rentado?"(rentado en "+money(N(S.depa.renta))+")":"(sin rentar)"}</span><span class="num">${money(c.dif)}</span>
+    <span>Sofi + mamá</span><span class="num">${money(N(L.sofi)+N(L.mama))}</span>
+    <span>Ocio + otros</span><span class="num">${money(N(L.ocio)+N(L.otros))}</span>
+    <span class="tot">Para cubrir todo</span><span class="num tot">${money(c.vida)} netos</span>
+    <span class="tot">Para jugar ligero (ahorrando ${money(N(L.ahorro))})</span><span class="num tot">${money(c.ligero)} netos</span>
+    <span>Fondo depa sugerido (3 cuotas)</span><span class="num">${money(N(S.depa.hipoteca)*3)}</span>`;
+  $("pMagico").textContent = money(c.ligero);
+}
+function renderDepa(){
+  const n = depaNeto();
+  $("depaKv").innerHTML = `
+    <span>Hipoteca BIESS</span><span class="num">${money(N(S.depa.hipoteca))}</span>
+    <span>Alícuota</span><span class="num">${money(N(S.depa.alicuota))}</span>
+    <span>Menos renta</span><span class="num">${money(-N(S.depa.renta))}</span>
+    <span class="tot">${n>=0?"Pones de tu bolsillo":"Te queda a favor"}</span><span class="num tot">${money(Math.abs(n))}/mes</span>
+    <span>Entrada que falta pagar</span><span class="num">${money(N(S.depa.entrada)*N(S.depa.cuotas))}</span>`;
+}
+
+function renderComputed(){
+  // columnas calculadas de deudas
+  S.deudas.forEach((d,ix)=>{
+    const row = $("deuTbl").tBodies[0].rows[ix]; if(!row) return;
+    row.querySelector("[data-c=saldo]").textContent = money(saldoHoy(d));
+    const f = deudaFin(d); row.querySelector("[data-c=fin]").innerHTML = f===null?`<span class="pill done">—</span>`:`<span class="pill ${f<ym2i("2027-03")?"work":"off"}">${label(f)}</span>`;
+  });
+  const tot = deudaViva();
+  const cu = S.deudas.reduce((a,x)=>a+deudaPaga(x,mesHoy()),0);
+  $("deuTbl").tFoot.innerHTML = `<tr><td>Total</td><td class="r num">${money(cu)}</td><td colspan="3"></td><td class="r num">${money(tot)}</td><td colspan="4"></td></tr>`;
+  $("deudaTot").textContent = money(tot)+" en total";
+  const ft = fijosTotal(false,mesHoy()), fl = fijosTotal(true,mesHoy());
+  $("fijTbl").tFoot.innerHTML = `<tr><td>Total</td><td class="r num">${money(ft)}</td><td class="num">${money(fl)} esencial</td><td></td><td></td></tr>`;
+  $("fijoTot").textContent = money(ft)+" al mes";
+  renderTiles(); renderSim(); renderDepa(); renderLibre(); renderVida();
+}
+
+function renderEditors(){
+  if(!S.vida.dental) dental(12);
+  if(S.vida.sueldo!==1900){ S.ing.neto=1720.45; if(Object.keys(S.real||{}).length) S.vida.realAnterior=S.real; S.real={}; S.vida.sueldo=1900; }
+  if(!S.vida.pycca){
+    S.deudas=S.deudas.filter(d=>!/^pycca/i.test(d.n));
+    [["Pycca: compra Condado",20.51,2],["Pycca: compra Portal A",17.88,5],["Pycca: compra online",50.27,27],["Pycca: compra Portal B",36.41,23],["Pycca: compra Portal C",19.78,3]].forEach(([n,cuota,cuotas])=>S.deudas.push({n,cuota,cuotas,desde:"2026-12",saldo:0,nota:"Estado de cuenta del 15 nov 2026"}));
+    S.deudas.forEach(d=>{ if(d.n==="Deudas temporales") d.n="Roland / Lili Pink (ropa)"; });
+    if(!S.fijos.some(f=>/pycca/i.test(f.n))) S.fijos.push({n:"Pycca: estado de cuenta",monto:1.91,ligero:true,hasta:"2029-02"});
+    S.todo.forEach(t=>{ if(t.t==="Confirmar saldo y cuotas de Pycca") t.done=true; });
+    S.vida.pycca=1;
+  }
+  // selects y checks
+  const i0=ym2i(S.inicio);
+  const opts = [`<option value="">Sin despido</option>`].concat(Array.from({length:18},(_,k)=>{const i=i0+k; return `<option value="${i2ym(i)}">${label(i)}</option>`;}));
+  $("escDespido").innerHTML = opts.join(""); $("escDespido").value = S.esc.despido||"";
+  $("escLiquidar").checked=!!S.esc.liquidar; $("escDepa").checked=!!S.esc.mantenerDepa; $("escIess").checked=!!S.esc.iessVol;
+  $("ahorro").value = S.ing.ahorro;
+  $("realGrid").innerHTML = Array.from({length:19},(_,k)=>{ const i=i0+k, key=i2ym(i), v=(S.real||{})[key]; return `<div class="field"><label for="real-${key}">${label(i)}</label><input type="number" step="1" id="real-${key}" data-r="${key}" value="${v===undefined?"":v}" placeholder="calculado"></div>`; }).join("");
+  document.querySelectorAll("[data-k]").forEach(el=>{ if(el.type==="checkbox") el.checked=!!getK(el.dataset.k); else el.value = getK(el.dataset.k) ?? ""; });
+
+  $("extTbl").tBodies[0].innerHTML = S.ing.extras.map((e,ix)=>`<tr>
+    <td><input type="text" id="ext-n-${ix}" data-a="extras" data-i="${ix}" data-f="n" value="${esc(e.n)}"></td>
+    <td><select id="ext-m-${ix}" data-a="extras" data-i="${ix}" data-f="mes">${MESES.map((m,j)=>`<option value="${j+1}" ${N(e.mes)===j+1?"selected":""}>${m}</option>`).join("")}</select></td>
+    <td><input type="number" step="1" id="ext-y-${ix}" data-a="extras" data-i="${ix}" data-f="anio" value="${e.anio||""}" placeholder="cada año" style="max-width:110px" aria-label="Solo en el año"></td>
+    <td class="r"><input type="number" id="ext-v-${ix}" data-a="extras" data-i="${ix}" data-f="monto" value="${e.monto}"></td>
+    <td><button class="ghost" data-del="extras" data-i="${ix}" aria-label="Quitar">Quitar</button></td></tr>`).join("");
+
+  $("deuTbl").tBodies[0].innerHTML = S.deudas.map((d,ix)=>`<tr>
+    <td><input type="text" id="deu-n-${ix}" data-a="deudas" data-i="${ix}" data-f="n" value="${esc(d.n)}"></td>
+    <td class="r"><input type="number" step="0.01" id="deu-c-${ix}" data-a="deudas" data-i="${ix}" data-f="cuota" value="${d.cuota}"></td>
+    <td class="r"><input type="number" step="1" id="deu-q-${ix}" data-a="deudas" data-i="${ix}" data-f="cuotas" value="${d.cuotas}"></td>
+    <td><input type="month" id="deu-d-${ix}" data-a="deudas" data-i="${ix}" data-f="desde" value="${esc(d.desde)}"></td>
+    <td class="r"><input type="number" step="1" id="deu-s-${ix}" data-a="deudas" data-i="${ix}" data-f="saldo" value="${d.saldo||""}" placeholder="—"></td>
+    <td class="r num" data-c="saldo"></td><td data-c="fin"></td>
+    <td><input type="checkbox" id="deu-x-${ix}" data-a="deudas" data-i="${ix}" data-f="alSalir" ${d.alSalir===false?"":"checked"} aria-label="Pagar al salir"></td>
+    <td><input type="text" id="deu-o-${ix}" data-a="deudas" data-i="${ix}" data-f="nota" value="${esc(d.nota)}"></td>
+    <td><button class="ghost" data-del="deudas" data-i="${ix}">Quitar</button></td></tr>`).join("");
+
+  $("fijTbl").tBodies[0].innerHTML = S.fijos.map((f,ix)=>`<tr>
+    <td><input type="text" id="fij-n-${ix}" data-a="fijos" data-i="${ix}" data-f="n" value="${esc(f.n)}"></td>
+    <td class="r"><input type="number" step="0.01" id="fij-v-${ix}" data-a="fijos" data-i="${ix}" data-f="monto" value="${f.monto}"></td>
+    <td><input type="checkbox" id="fij-l-${ix}" data-a="fijos" data-i="${ix}" data-f="ligero" ${f.ligero?"checked":""} aria-label="Esencial"></td>
+    <td><input type="month" id="fij-h-${ix}" data-a="fijos" data-i="${ix}" data-f="hasta" value="${esc(f.hasta||"")}" aria-label="Hasta"></td>
+    <td><button class="ghost" data-del="fijos" data-i="${ix}">Quitar</button></td></tr>`).join("");
+
+  $("todo").innerHTML = S.todo.map((t,ix)=>`<label class="${t.done?"done":""}"><input type="checkbox" id="todo-${ix}" data-todo="${ix}" ${t.done?"checked":""}><span>${esc(t.t)}</span></label>`).join("");
+  renderComputed();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("input", e=>{
+  const el=e.target;
+  if(el.dataset.k){ setK(el.dataset.k, el.type==="checkbox"?el.checked:el.type==="month"?el.value:N(el.value)); }
+  else if(el.dataset.a){
+    const arr = el.dataset.a==="extras"?S.ing.extras:S[el.dataset.a]; const it=arr[+el.dataset.i]; const f=el.dataset.f;
+    it[f] = el.type==="checkbox"?el.checked : (el.type==="number"||f==="mes") ? N(el.value) : el.value;
+  }
+  else if(el.dataset.r){ S.real = S.real||{}; if(el.value==="") delete S.real[el.dataset.r]; else S.real[el.dataset.r]=N(el.value); }
+  else if(el.id==="ahorro"){ S.ing.ahorro=N(el.value); }
+  else return;
+  renderComputed(); queueSave();
+});
+document.addEventListener("change", e=>{
+  const el=e.target;
+  if(el.id==="escDespido") S.esc.despido=el.value;
+  else if(el.id==="escLiquidar") S.esc.liquidar=el.checked;
+  else if(el.id==="escDepa") S.esc.mantenerDepa=el.checked;
+  else if(el.id==="escIess") S.esc.iessVol=el.checked;
+  else if(el.dataset.todo!==undefined){ S.todo[+el.dataset.todo].done=el.checked; el.parentElement.classList.toggle("done",el.checked); queueSave(); return; }
+  else if(el.dataset.a && el.type==="checkbox"){ return; }
+  else return;
+  renderComputed(); queueSave();
+});
+document.addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.del){ const arr=b.dataset.del==="extras"?S.ing.extras:S[b.dataset.del]; arr.splice(+b.dataset.i,1); renderEditors(); queueSave(); }
+  else if(b.id==="addDeu"){ S.deudas.push({n:"Nueva deuda",cuota:0,cuotas:1,desde:S.inicio,saldo:0,nota:""}); renderEditors(); queueSave(); }
+  else if(b.id==="addFij"){ S.fijos.push({n:"Nuevo gasto",monto:0,ligero:true}); renderEditors(); queueSave(); }
+  else if(b.id==="addExt"){ S.ing.extras.push({n:"Ingreso extra",mes:1,monto:0}); renderEditors(); queueSave(); }
+  else if(b.id==="addTodo"){ const v=$("newTodo").value.trim(); if(v){ S.todo.push({t:v,done:false}); $("newTodo").value=""; renderEditors(); queueSave(); } }
+  else if(b.id==="resetBtn"){ $("resetBox").innerHTML=`<span>¿Borrar tus cambios y volver a los valores iniciales?</span><button class="primary" id="resetYes">Sí, volver</button><button id="resetNo">Cancelar</button>`; }
+  else if(b.id==="resetNo"){ $("resetBox").innerHTML=`<button id="resetBtn">Volver a los valores iniciales</button>`; }
+  else if(b.id==="resetYes"){ const vida=S.vida; delete vida.dental; delete vida.sueldo; delete vida.pycca; S=clone(DEFAULTS); S.vida=vida; renderEditors(); queueSave(); $("resetBox").innerHTML=`<button id="resetBtn">Volver a los valores iniciales</button>`; }
+});
+$("newTodo").addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); $("addTodo").click(); } });
+
+/* ---------- pestañas, hoy, metas, proyectos ---------- */
+const METAS = [
+  ["Esta semana",["Escribir a Nelson por la iglesia del domingo","Hablar con Deborah y llevar a Sofi al dentista","Agendar mi limpieza dental","Inscribirme al box","Agendar psicólogo en la app de Xertica","Cerrar el costo de Trip Pad"]],
+  ["Ene a mar 2027",["Sin cigarrillo","Box 2 veces por semana","Certificación Sandler cerrada","Decidir si Trip Pad sigue"]],
+  ["Abr a jun 2027",["Primer aporte a Fideval","Inglés al día","Confirmar requisitos del BIESS","Clase de prueba de DJ"]],
+  ["Jul a sep 2027",["Decidir el depa","Requisitos de visa EE. UU.","Siguiente paso de Mitto"]],
+  ["Oct a dic 2027",["Meta de alcohol sostenida","Carpeta de visa lista","Balance del año"]]
+];
+const HAB = ["dios","duo","cuerpo","enfoque","proyecto","ingles","vinculo"];
+function mesHoy(){ const h=new Date(); return Math.max(ym2i(S.inicio), h.getFullYear()*12+h.getMonth()); }
+function deudaViva(){ return S.deudas.reduce((a,x)=>a+(/^Gasto puntual/.test(x.n)?0:saldoHoy(x)),0); }
+const fkey = f => f.getFullYear()+"-"+String(f.getMonth()+1).padStart(2,"0")+"-"+String(f.getDate()).padStart(2,"0");
+const lunes = () => { const f=new Date(); f.setDate(f.getDate()-((f.getDay()+6)%7)); return fkey(f); };
+const dia = () => S.vida.dias[fkey(new Date())] || {};
+function guardaDia(k,v){ const key=fkey(new Date()); S.vida.dias[key]=Object.assign({}, S.vida.dias[key], {[k]:v}); }
+const pts = d => Math.round(HAB.filter(h=>d[h]).length*100/HAB.length);
+function pon(el,v){ if(document.activeElement!==el) el.value=v||""; }
+const esDental = d => /dental sofi/i.test(d.n);
+function dental(n){
+  const r=.16/12, c=Math.round(804*r/(1-Math.pow(1+r,-n))*100)/100, i=S.deudas.findIndex(esDental);
+  S.deudas=S.deudas.filter(d=>!esDental(d));
+  S.deudas.splice(Math.max(0,i),0,{n:"Tratamiento dental Sofi ($804 en "+n+" meses)",cuota:c,cuotas:n,desde:"2026-12",saldo:0,extraHoja:true,nota:"Cuota estimada. Confirmar tasa con Pacificard"});
+  S.vida.dental=n;
+}
+function cuenta(i){
+  const punt = d => /^Gasto puntual/.test(d.n);
+  const suma = f => S.deudas.reduce((a,d)=>a+(f(d)?deudaPaga(d,i):0),0);
+  const c = {sueldo:N(S.ing.neto), extras:extrasMes(i), fijos:fijosTotal(false,i), cuotas:suma(d=>!punt(d)), puntual:suma(punt), entrada:depaEntrada(i), depa: S.depa.hipDesde && i>=ym2i(S.depa.hipDesde) ? depaNeto() : 0};
+  c.queda = c.sueldo+c.extras-c.fijos-c.cuotas-c.puntual-c.entrada-c.depa;
+  return c;
+}
+const abiertas = new Set();
+function renderSimple(){
+  const i=mesHoy(), c=cuenta(i);
+  const fila = (t,v,cl) => `<span class="${cl||""}">${t}</span><span class="num ${cl||""}"${v<0?' style="color:var(--bad)"':""}>${money(v)}</span>`;
+  const resta = (t,v) => v ? `<span>${t}</span><span class="num">− ${money(v)}</span>` : "";
+  $("mesTit").textContent = "Este mes ("+label(i)+")";
+  $("mesKv").innerHTML = fila("Sueldo ($1.900 menos IESS)",c.sueldo) + (c.extras?fila("+ Décimos y extras",c.extras):"") + resta("Gastos fijos",c.fijos) + resta("Cuotas de deudas",c.cuotas) + resta("Gastos puntuales",c.puntual) + resta("Entrada del depa",c.entrada) + resta("Depa (hipoteca menos arriendo)",c.depa) + fila("Me queda",c.queda,"tot");
+  $("prox").innerHTML = [1,2,3,4,5,6].map(k=>fila(label(i+k), cuenta(i+k).queda)).join("");
+  const filas = S.deudas.map((d,ix)=>{
+    if(/^Gasto puntual/.test(d.n)) return "";
+    const s=ym2i(d.desde||S.inicio), n=Math.round(N(d.cuotas)), faltan=Math.max(0,n-Math.max(0,Math.min(n,i-s)));
+    if(!faltan && !abiertas.has(ix)) return "";
+    const campo = (t,f,tipo,v) => `<div class="field"><label>${t}</label><input type="${tipo}" data-l="${ix}" data-lf="${f}" value="${esc(String(v))}"></div>`;
+    return `<details data-ld="${ix}" ${abiertas.has(ix)?"open":""} style="border-bottom:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px"><span><strong>${esc(d.n)}</strong><br><small style="color:var(--muted)">${money(N(d.cuota))} al mes · ${faltan===1?"falta 1 pago":"faltan "+faltan+" pagos"} · ${s>i?"empieza "+label(s):"termina "+label(s+n-1)}</small></span><span class="num">${money(saldoHoy(d))}</span></summary><div class="form-grid" style="padding-top:10px">${campo("Nombre","n","text",d.n)}${campo("Pago al mes","cuota","number",d.cuota)}${campo("Pagos que faltan","faltan","number",faltan)}</div>${esDental(d)?`<div class="opc" style="padding-top:10px"><button data-dent="12" aria-pressed="${S.vida.dental===12}">A 12 meses</button><button data-dent="9" aria-pressed="${S.vida.dental===9}">A 9 meses</button></div>`:""}<button class="ghost" data-ldel="${ix}">Quitar esta deuda</button></details>`;
+  }).join("");
+  $("lista").innerHTML = filas;
+}
+document.addEventListener("toggle", e=>{ const x=e.target.dataset&&e.target.dataset.ld; if(x===undefined) return; e.target.open?abiertas.add(+x):abiertas.delete(+x); }, true);
+document.addEventListener("change", e=>{
+  const el=e.target; if(el.dataset.l===undefined) return;
+  const d=S.deudas[+el.dataset.l], f=el.dataset.lf;
+  if(f==="n") d.n=el.value;
+  else if(f==="cuota"){ d.cuota=N(el.value); d.saldo=0; }
+  else { const i=mesHoy(); if(ym2i(d.desde||S.inicio)<i) d.desde=i2ym(i); d.cuotas=Math.max(0,Math.round(N(el.value))); d.saldo=0; }
+  renderEditors(); queueSave();
+});
+document.addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.ldel!==undefined){ S.deudas.splice(+b.dataset.ldel,1); abiertas.clear(); }
+  else if(b.dataset.ladd){ abiertas.add(S.deudas.length); S.deudas.push({n:"Nueva deuda",cuota:0,cuotas:1,desde:i2ym(mesHoy()),saldo:0,nota:""}); }
+  else return;
+  renderEditors(); queueSave();
+});
+function semanaReps(n){ const f=new Date(); f.setDate(f.getDate()-((f.getDay()+6)%7)); let t=0; for(let k=0;k<7;k++){ t+=N(((S.vida.dias[fkey(f)]||{}).reps||{})[n]); f.setDate(f.getDate()+1); } return t; }
+function bola(){
+  const reserva=N(S.vida.reserva), pagadas=new Set(), plan=[]; let caja=0;
+  const i0=mesHoy();
+  const flujo = i => cuenta(i).queda + [...pagadas].reduce((a,d)=>a+deudaPaga(d,i),0);
+  for(let i=i0;i<i0+36;i++){
+    caja+=flujo(i);
+    for(;;){
+      let ac=0, peor=0; for(let k=1;k<=12;k++){ ac+=flujo(i+k); peor=Math.min(peor,ac); }
+      const c=S.deudas.filter(d=>!pagadas.has(d)&&!/^Gasto puntual/.test(d.n)&&deudaRestante(d,i)>0).sort((a,b)=>deudaRestante(a,i)-deudaRestante(b,i))[0];
+      if(!c) break;
+      const v=deudaRestante(c,i); if(v>caja+peor-reserva) break;
+      caja-=v; pagadas.add(c); plan.push({i,n:c.n,v,cuota:N(c.cuota)});
+    }
+  }
+  return plan;
+}
+function renderPanel(){
+  const V=S.vida, h=new Date().getDay(), d=dia();
+  $("proyHoy").textContent = h>=1&&h<=3 ? V.proy.a : (h===4||h===5 ? V.proy.b : V.proy.c);
+  document.querySelectorAll("[data-p]").forEach(e=>pon(e,V.proy[e.dataset.p]));
+  $("sSueldo").textContent = money(N(S.ing.neto));
+  let total=0;
+  $("ejLista").innerHTML = ["Flexiones","Piernas","Otros"].map(g=>{
+    const l=V.ej.map((x,ix)=>[x,ix]).filter(p=>p[0].g===g); if(!l.length) return "";
+    return `<p class="eyebrow" style="padding-top:12px">${g}</p>`+l.map(([x,ix])=>{ const s=semanaReps(x.n); total+=s; return `<div class="ej"><span>${esc(x.n)}<small>hoy ${N((d.reps||{})[x.n])} · semana ${s}${x.c?` · <a href="#" data-ejdel="${ix}">quitar</a>`:""}</small></span><input type="number" inputmode="numeric" id="rep${ix}" placeholder="reps" aria-label="Repeticiones de ${esc(x.n)}"><button data-ej="${ix}" data-sg="-1" aria-label="Restar">−</button><button data-ej="${ix}" data-sg="1" aria-label="Sumar">+</button></div>`; }).join("");
+  }).join("");
+  $("ejTot").textContent = "Esta semana: "+total+" repeticiones";
+  const plan=bola();
+  $("nieve").innerHTML = plan.length ? plan.slice(0,8).map((p,k)=>`<div class="ej"><span><strong>${k+1}. ${esc(p.n)}</strong><small>${label(p.i)} · liberas ${money(p.cuota)} al mes</small></span><span class="num">${money(p.v)}</span></div>`).join("") : `<p>Con el flujo actual todavía no alcanza para adelantar ninguna.</p>`;
+}
+document.addEventListener("click", e=>{
+  const q=e.target.closest("[data-ejdel]");
+  if(q){ e.preventDefault(); S.vida.ej.splice(+q.dataset.ejdel,1); renderVida(); queueSave(); return; }
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.ej!==undefined){
+    const x=S.vida.ej[+b.dataset.ej], v=Math.round(N($("rep"+b.dataset.ej).value))||1;
+    const r=Object.assign({}, dia().reps); r[x.n]=Math.max(0,N(r[x.n])+v*Number(b.dataset.sg)); guardaDia("reps",r);
+  } else if(b.dataset.ejadd){
+    const n=$("ejNom").value.trim(); if(!n || S.vida.ej.some(x=>x.n===n)) return; S.vida.ej.push({n,g:$("ejGru").value,c:true}); $("ejNom").value="";
+  } else return;
+  renderVida(); queueSave();
+});
+document.addEventListener("input", e=>{ const k=e.target.dataset.p; if(!k) return; S.vida.proy[k]=e.target.value; renderVida(); queueSave(); });
+function renderVida(){
+  const V=S.vida, d=dia();
+  $("hoyFecha").textContent = new Date().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long"});
+  $("hoyPts").textContent = pts(d)+" de 100";
+  document.querySelectorAll("[data-h]").forEach(e=>e.checked=!!d[e.dataset.h]);
+  $("n-cig").textContent=d.cig||0; $("n-tra").textContent=d.tra||0;
+  $("sem").innerHTML = Array.from({length:7},(_,k)=>{ const f=new Date(); f.setDate(f.getDate()-6+k); const x=V.dias[fkey(f)]; return `<div>${f.toLocaleDateString("es-EC",{weekday:"short"})}<b>${x?pts(x):"·"}</b>${x?(x.cig||0)+" / "+(x.tra||0):""}</div>`; }).join("");
+  $("sDeuda").textContent = money(deudaViva());
+  renderSimple(); renderPanel();
+  document.querySelectorAll("[data-v]").forEach(e=>pon(e,V[e.dataset.v]));
+  $("metas").innerHTML = METAS.map(([t,l])=>`<div class="card"><h3>${t}</h3><div class="todo">${l.map(m=>`<label class="${V.metas[m]?"done":""}"><input type="checkbox" data-m="${esc(m)}" ${V.metas[m]?"checked":""}><span>${esc(m)}</span></label>`).join("")}</div></div>`).join("");
+  const T=V.trip; document.querySelectorAll("[data-t]").forEach(e=>pon(e,T[e.dataset.t]));
+  const u=N(T.u5)+N(T.u8), ing=5*N(T.u5)+8*N(T.u8), gan=ing-u*N(T.costo)-N(T.pauta);
+  const f2 = v => (v<0?"−":"")+"$"+Math.abs(v).toFixed(2);
+  $("tripKv").innerHTML = `<span>Vendidos</span><span class="num">${u} de 20</span><span>Ingresos</span><span class="num">${f2(ing)}</span><span>Anuncios por venta</span><span class="num">${u?f2(N(T.pauta)/u):"—"}</span><span class="tot">Ganancia</span><span class="num tot">${N(T.costo)>0?f2(gan):"pon el costo"}</span>`;
+  const sm=V.semanas[lunes()]||{}; document.querySelectorAll("[data-s]").forEach(e=>e.checked=!!sm[e.dataset.s]);
+}
+/* ordenar lo de finanzas dentro de la pestaña Dinero */
+$("metas").after($("todo").closest(".card"));
+$("dineroBase").appendChild($("fijTbl").closest("section"));
+$("deuTbl").closest("section").style.display="none";
+document.querySelectorAll(".wrap > section").forEach(s=>$("dineroMas").appendChild(s));
+$("p-dinero").appendChild(document.querySelector(".wrap > footer"));
+function verTab(t){
+  ["hoy","ejercicio","dinero","metas","proyectos"].forEach(k=>$("p-"+k).hidden=k!==t);
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===t));
+  try{ localStorage.setItem("plan-tab",t); }catch(_){}
+}
+let tab="hoy"; try{ const t=localStorage.getItem("plan-tab"); if(["ejercicio","dinero","metas","proyectos"].includes(t)) tab=t; }catch(_){}
+verTab(tab);
+let crono=null;
+document.addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  if(b.dataset.tab) verTab(b.dataset.tab);
+  else if(b.dataset.dent){ dental(Number(b.dataset.dent)); renderEditors(); queueSave(); }
+  else if(b.dataset.c1){ guardaDia(b.dataset.c1, Math.max(0,(dia()[b.dataset.c1]||0)+Number(b.dataset.d))); renderVida(); queueSave(); }
+  else if(b.id==="ganas"){
+    $("surf").hidden=false; clearInterval(crono); const fin=Date.now()+180000;
+    const tic=()=>{ const s=Math.max(0,Math.round((fin-Date.now())/1000)); $("reloj").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); $("respira").textContent = s===0?"Pasaste los 3 minutos. Bien.":((180-s)%10<4?"Inhala…":"Exhala despacio…"); if(s===0) clearInterval(crono); };
+    tic(); crono=setInterval(tic,1000);
+  }
+});
+document.addEventListener("input", e=>{
+  const el=e.target, ds=el.dataset;
+  if(ds.h) guardaDia(ds.h, el.checked);
+  else if(ds.v) S.vida[ds.v]=N(el.value);
+  else if(ds.t) S.vida.trip[ds.t]=N(el.value);
+  else if(ds.m) S.vida.metas[ds.m]=el.checked;
+  else if(ds.s){ const k=lunes(); S.vida.semanas[k]=Object.assign({}, S.vida.semanas[k], {[ds.s]:el.checked}); }
+  else return;
+  renderVida(); queueSave();
+});
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") renderVida(); });
+
+/* ---------- guardar ---------- */
+function setStatus(t,err){ const s=$("saveStatus"); s.textContent=t; s.classList.toggle("err",!!err); }
+function queueSave(){
+  try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(_){}
+  if(readOnly){ setStatus("Solo lectura",true); return; }
+  setStatus("Guardando…");
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{
+    if(!db){ setStatus("Guardado en este navegador"); return; }
+    try{ lastUpdated = new Date().toISOString(); await db.doc("plan/estado").set({state: JSON.stringify(S), updated: lastUpdated}); setStatus("Guardado"); }
+    catch(err){ if(err&&err.code==="invalid_argument"){ readOnly=true; setStatus("Solo lectura",true);} else setStatus("No se pudo guardar, reintenta",true); }
+  }, 900);
+}
+function merge(stored){ // conserva claves nuevas de DEFAULTS
+  const out = clone(DEFAULTS);
+  for(const k in stored){ if(stored[k]&&typeof stored[k]==="object"&&!Array.isArray(stored[k])&&out[k]) out[k]=Object.assign(out[k],stored[k]); else out[k]=stored[k]; }
+  return out;
+}
+
+renderEditors();
+try{ const ls=localStorage.getItem(LS); if(ls){ S=merge(JSON.parse(ls)); renderEditors(); setStatus("Guardado en este navegador"); } }catch(_){}
+document.querySelector(".wrap").classList.add("cargando");
+(async()=>{
+  try{
+    db = window.claude?.use ? await window.claude.use("db") : null;
+    if(!db) return;
+    const snap = await db.doc("plan/estado").get();
+    if(snap.exists){ const d=snap.data(); lastUpdated=d.updated||""; S=merge(JSON.parse(d.state)); renderEditors(); setStatus("Guardado"); }
+    // al volver a la pestaña, trae la versión más reciente para no pisar cambios hechos en otro lado
+    document.addEventListener("visibilitychange", async()=>{
+      if(document.visibilityState!=="visible" || saveTimer && $("saveStatus").textContent==="Guardando…") return;
+      try{ const s2=await db.doc("plan/estado").get(); if(s2.exists){ const d2=s2.data(); if((d2.updated||"")>lastUpdated){ lastUpdated=d2.updated; S=merge(JSON.parse(d2.state)); renderEditors(); setStatus("Actualizado"); } } }catch(_){}
+    });
+  }catch(_){ db=null; setStatus("Sin conexión: se guarda en este navegador",true); }
+  finally{ document.querySelector(".wrap").classList.remove("cargando"); }
+})();
+})();
+</script>
+
+</body></html>
